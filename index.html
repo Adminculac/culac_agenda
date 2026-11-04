@@ -179,6 +179,32 @@ tbody tr:last-child td{border-bottom:none}
 .dwh h3{font-size:17px}.dwh p{font-size:12.5px;color:#a2b0c8}
 .dwh button{margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:16px;flex:0 0 auto}
 .dwb{padding:20px 24px 26px}
+.dwtabs{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:7px;overflow-x:auto;
+ padding:12px 0 11px;margin:-20px 0 14px;border-bottom:1px solid var(--line)}
+.dwtabs::-webkit-scrollbar{height:5px}
+.dwtabs::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+.dwtabs button{flex:0 0 auto;background:#fff;border:1px solid var(--line2);color:var(--ink2);
+ padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:500;white-space:nowrap}
+.dwtabs button:hover{border-color:var(--navy3);color:var(--navy)}
+.dwtabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.dwtabs button .n{display:inline-block;margin-left:7px;background:rgba(27,42,74,.10);color:var(--navy);
+ border-radius:10px;padding:0 7px;font-size:12px;font-weight:600}
+.dwtabs button.on .n{background:rgba(255,255,255,.24);color:#fff}
+.pane{display:none}
+.pane.on{display:block}
+.pane>.card:first-child{margin-top:0}
+.acc{border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
+.acc>summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--navy);font-size:14.5px;
+ list-style:none;display:flex;align-items:center;gap:10px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:'▸';color:var(--accent);font-size:14px;line-height:1;display:inline-block;transition:transform .15s}
+.acc[open]>summary::before{transform:rotate(90deg)}
+.acc>summary:hover{background:#faf8f5;border-radius:9px}
+.acc[open]>summary{border-bottom:1px solid var(--line);border-radius:9px 9px 0 0}
+.acc .bd{padding:12px 16px 15px;font-size:14px;line-height:1.8;color:var(--ink)}
+.accbar{display:flex;justify-content:flex-end;margin-top:2px}
+.accbar button{background:none;border:none;color:var(--accent2);font-family:inherit;font-size:13px;
+ font-weight:600;cursor:pointer;padding:4px 2px}
 .md{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:34px 18px;overflow-y:auto;background:rgba(18,23,34,.5)}
 .md.on{display:flex}
 .mdc{background:var(--bg);border-radius:14px;width:min(720px,100%);overflow:hidden}
@@ -228,6 +254,19 @@ tbody tr:last-child td{border-bottom:none}
 .showbar button:hover{background:#2d3e5e}
 .showbar button.a{background:var(--accent);color:#fff}
 .stage{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.shnote{display:none;background:#16203a;border-top:1px solid #27344f;padding:9px 18px 11px;color:#dbe2ee;font-size:13.5px;flex-shrink:0}
+.shnote.on{display:block}
+.shnote .hh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.shnote .hh .t{font-weight:600;color:#ffd47e}
+.shnote .hh .w{color:#9fb0cc;font-size:12.5px;flex:1;min-width:120px}
+.shnote .hh .stx{font-size:12.5px;color:#7fd6a2;min-width:96px;text-align:right}
+.shnote .hh button{background:#22304a;border:none;color:#dbe2ee;padding:5px 13px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.shnote .hh button.a{background:var(--accent);color:#fff}
+.shnote textarea{width:100%;min-height:62px;max-height:30vh;resize:vertical;border:1px solid #33425f;border-radius:9px;
+ background:#0f1727;color:#fff;font-family:inherit;font-size:14.5px;line-height:1.55;padding:9px 12px}
+.shnote textarea:focus{outline:none;border-color:var(--accent)}
+.shnote.min textarea,.shnote.min .pv{display:none}
+.shnote .pv{font-size:12.5px;color:#9fb0cc;margin-top:5px}
 .sheet{background:linear-gradient(150deg,#ffffff 0%,#fbf6ef 100%);width:1280px;height:720px;border-radius:10px;padding:34px 42px 34px 46px;display:none;flex-direction:column;position:relative;overflow:hidden}
 .sheet.on{display:flex}
 .sheet:before{content:'';position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy3) 45%,var(--accent) 100%)}
@@ -436,6 +475,17 @@ tbody tr:last-child td{border-bottom:none}
   </span>
  </div>
  <div class="stage" id="stage"></div>
+ <div class="shnote noprint" id="shNote">
+  <div class="hh">
+   <span class="t">เรื่องที่นำเสนอ / การเปลี่ยนแปลง</span>
+   <span class="w" id="shnWho"></span>
+   <span class="stx" id="shnStat"></span>
+   <button onclick="shnSave(true)" class="a">บันทึก</button>
+   <button onclick="shnToggle()" id="shnTgl">ย่อ</button>
+  </div>
+  <textarea id="shnTx" placeholder="พิมพ์เรื่องที่นำเสนอต่อที่ประชุม หรือการเปลี่ยนแปลงของโครงการนี้ — ระบบบันทึกให้อัตโนมัติ"></textarea>
+  <div class="pv" id="shnPv"></div>
+ </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3070,7 +3120,7 @@ function importBackup(input){
  rd.readAsText(f,'UTF-8');
 }
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
-const BUILD='2569-10-14';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
+const BUILD='2569-11-03';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
 const PFX='CULAC-PRJ-';
 const DRAFT_CODE=PFX+'(ร่าง)'; // ยังไม่ออกเลขที่จริงจนกว่าจะกด "ส่งเสนอโครงการ"
 function code(){DB.seq[FY]=(DB.seq[FY]||0)+1;return PFX+String(DB.seq[FY]).padStart(3,'0')}
@@ -3364,9 +3414,11 @@ function regTableHTML(ps,title){
  let ts=0,tu=0;
  const rows=ps.map((p,i)=>{const m=regMetrics(p);ts+=m.budgetSet;tu+=m.used;
   const stat=(v,l)=>`<div style="text-align:center;min-width:64px"><b style="font-size:14px;color:var(--navy)">${v}</b><div style="font-size:10.5px;color:var(--ink3)">${l}</div></div>`;
+  const nt=mnoteCell(p);
   return `<div class="sub" style="cursor:pointer;gap:14px;flex-wrap:wrap;align-items:center;padding:11px 4px" onclick="openP('${p.id}')">
    <div style="flex:1;min-width:200px"><div style="font-weight:600">${i+1}. ${es(p.name)}</div>
-    <div style="font-size:12.5px;color:var(--ink2)"><span class="cd">${p.code}</span> · ${es(p.owner)}</div></div>
+    <div style="font-size:12.5px;color:var(--ink2)"><span class="cd">${p.code}</span> · ${es(p.owner)}</div>
+    ${nt?`<div style="font-size:12.5px;color:var(--navy);margin-top:4px;background:#fbf4ea;border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:5px 9px"><b>รายงาน/เปลี่ยนแปลง${mnoteDate(p)?' (ประชุมวันที่ '+mnoteDate(p)+')':''}:</b> ${es(nt)}</div>`:''}</div>
    <div style="display:flex;gap:12px;flex-wrap:wrap">
     ${stat(m.planned,'กำหนดจัด')}${stat(m.done,'จัดแล้ว')}${stat(m.left,'เหลือจัด')}
     ${stat(mn(m.budgetSet),'งบตั้งไว้')}${stat(mn(m.used),'ใช้จริง')}${stat(mn(m.budgetLeft),'คงเหลือ')}
@@ -3383,9 +3435,10 @@ function regTableHTML(ps,title){
 }
 function exportRegCSV(ps,title){
  if(!ps||!ps.length)return toast('ไม่มีโครงการให้ดาวน์โหลด');
- const headers=['ลำดับ','รหัส','ชื่อโครงการ','ผู้รับผิดชอบ','กำหนดจัด (ครั้ง)','จัดแล้ว (ครั้ง)','เหลือจัด (ครั้ง)','งบตั้งไว้ (บาท)','ใช้จริง (บาท)','คงเหลือ (บาท)'];
+ const md=mnoteMeetDate(ps);
+ const headers=['ลำดับ','รหัส','ชื่อโครงการ','ผู้รับผิดชอบ','กำหนดจัด (ครั้ง)','จัดแล้ว (ครั้ง)','เหลือจัด (ครั้ง)','งบตั้งไว้ (บาท)','ใช้จริง (บาท)','คงเหลือ (บาท)','รายงาน/เปลี่ยนแปลง'+(md?' (ประชุมวันที่ '+md+')':'')];
  const rows=ps.map((p,i)=>{const m=regMetrics(p);
-  return [i+1,p.code,p.name,p.owner,m.planned,m.done,m.left,m.budgetSet.toFixed(2),m.used.toFixed(2),m.budgetLeft.toFixed(2)];});
+  return [i+1,p.code,p.name,p.owner,m.planned,m.done,m.left,m.budgetSet.toFixed(2),m.used.toFixed(2),m.budgetLeft.toFixed(2),mnoteCell(p)];});
  downloadCSV((title||'รายงาน')+'_'+FY+'.csv',headers,rows);
  logLocal('ดาวน์โหลด Excel (CSV)',title||'','ปีงบประมาณ '+FY);
 }
@@ -3395,7 +3448,8 @@ function printRegisterSet(ps,title){
  const rows=ps.map((p,i)=>{const m=regMetrics(p);ts+=m.budgetSet;tu+=m.used;
   return `<tr><td class="c">${i+1}</td><td>${es(p.name)}</td><td>${es(p.owner)}</td>
    <td class="c">${m.planned}</td><td class="c">${m.done}</td><td class="c">${m.left}</td>
-   <td class="r">${mn(m.budgetSet)}</td><td class="r">${mn(m.used)}</td><td class="r">${mn(m.budgetLeft)}</td></tr>`;
+   <td class="r">${mn(m.budgetSet)}</td><td class="r">${mn(m.used)}</td><td class="r">${mn(m.budgetLeft)}</td>
+   <td>${nl(mnoteCell(p))}</td></tr>`;
  }).join('');
  const w=window.open('','_blank');
  w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
@@ -3502,11 +3556,12 @@ function printRegisterSet(ps,title){
    <p>ประจำปีงบประมาณ ${FY} (1 ตุลาคม ${FY-1} – 30 กันยายน ${FY})</p>
   </div>
   <table>
-   <thead><tr><th style="width:5.5%">ลำดับ</th><th style="width:30%">ชื่อโครงการ</th><th style="width:16%">ผู้รับผิดชอบ</th>
-    <th style="width:8%">กำหนดจัด<br>(ครั้ง)</th><th style="width:8%">จัดแล้ว<br>(ครั้ง)</th><th style="width:8%">เหลือจัด<br>(ครั้ง)</th>
-    <th style="width:8.7%">งบตั้งไว้<br>(บาท)</th><th style="width:8.7%">ใช้จริง<br>(บาท)</th><th style="width:8.6%">คงเหลือ<br>(บาท)</th></tr></thead>
+   <thead><tr><th style="width:5.2%">ลำดับ</th><th style="width:20.3%">ชื่อโครงการ</th><th style="width:11%">ผู้รับผิดชอบ</th>
+    <th style="width:6%">กำหนดจัด<br>(ครั้ง)</th><th style="width:6%">จัดแล้ว<br>(ครั้ง)</th><th style="width:6%">เหลือจัด<br>(ครั้ง)</th>
+    <th style="width:7.5%">งบตั้งไว้<br>(บาท)</th><th style="width:7.5%">ใช้จริง<br>(บาท)</th><th style="width:7.5%">คงเหลือ<br>(บาท)</th>
+    <th style="width:23%">รายงาน/เปลี่ยนแปลง${mnoteMeetDate(ps)?'<br><span style="font-weight:400">(ประชุมวันที่ '+mnoteMeetDate(ps)+')</span>':''}</th></tr></thead>
    <tbody>${rows}</tbody>
-   <tfoot><tr><td colspan="6" class="r">รวมทั้งสิ้น ${ps.length} โครงการ</td><td class="r">${mn(ts)}</td><td class="r">${mn(tu)}</td><td class="r">${mn(ts-tu)}</td></tr></tfoot>
+   <tfoot><tr><td colspan="6" class="r">รวมทั้งสิ้น ${ps.length} โครงการ</td><td class="r">${mn(ts)}</td><td class="r">${mn(tu)}</td><td class="r">${mn(ts-tu)}</td><td></td></tr></tfoot>
   </table>
   </div>
   </body></html>`);
@@ -4696,7 +4751,7 @@ function paintMeet(){
 function paintDocs(){
  $('docCards').innerHTML=`<div class="card" style="margin:0;display:flex;flex-direction:column;max-width:520px">
    <h3>รายงานความคืบหน้าโครงการ</h3>
-   <div class="sb" style="flex:1">ชุดสไลด์นำเสนอความคืบหน้าโครงการสำหรับการประชุมศูนย์ฯ (รายโครงการ พร้อมตัวชี้วัด (SDA) · % ที่ระบบคำนวณ · รายการการจัดและงบที่ใช้แต่ละครั้ง)</div>
+   <div class="sb" style="flex:1">ชุดสไลด์นำเสนอความคืบหน้าโครงการสำหรับการประชุมศูนย์ฯ (รายโครงการ พร้อมตัวชี้วัด (SDA) · % ที่ระบบคำนวณ · รายการการจัดและงบที่ใช้แต่ละครั้ง)${ROLE==='sec'?'<div style="margin-top:6px;color:var(--navy)"><b>ระหว่างฉายสไลด์:</b> เลขานุการพิมพ์เรื่องที่นำเสนอ/การเปลี่ยนแปลงของแต่ละโครงการได้ที่แถบด้านล่างจอ ระบบบันทึกอัตโนมัติ และนำไปขึ้นคอลัมน์ <b>รายงาน/เปลี่ยนแปลง</b> ในทะเบียนโครงการให้เอง</div>':''}</div>
    <div style="font-size:13px;color:var(--accent2);background:var(--accent-bg);border-radius:8px;padding:7px 12px;margin-bottom:14px">สรุปความคืบหน้าประจำปีงบประมาณ ${FY}</div>
    <button class="btn a" onclick="openShow('progress')">เปิดชุดนำเสนอความคืบหน้า</button></div>`;
 }
@@ -4873,11 +4928,12 @@ function openP(i){
  const p=gid(i),l=lamp(p),s=spent(p),b=p.budgetApproved!=null?p.budgetApproved:p.budgetRequested;
  $('dwT').textContent=p.name;
  $('dwS').innerHTML=`${p.code} · ปีงบประมาณ ${p.fy}`;
- let h='';
- if(p.status==='running'||p.status==='closed')h+=`<div class="note">งบประมาณและระยะเวลาถูกล็อกตามมติที่ประชุมเมื่อ ${fd(p.approvedAt)} หากต้องเปลี่ยนแปลงต้องเสนอที่ประชุมพิจารณาใหม่</div>`;
- if(p.status==='revise')h+=`<div class="note">โครงการถูกส่งกลับให้แก้ไข กรุณาปรับปรุงตามข้อสังเกตแล้วส่งใหม่</div>`;
+ /* แบ่งเนื้อหาเป็นแท็บ เพื่อไม่ต้องเลื่อนยาว — แต่ละแท็บสั้นพอให้เห็นครบในจอเดียว */
+ const T={gen:'',det:'',bud:'',plan:'',doc:''};
+ if(p.status==='running'||p.status==='closed')T.gen+=`<div class="note">งบประมาณและระยะเวลาถูกล็อกตามมติที่ประชุมเมื่อ ${fd(p.approvedAt)} หากต้องเปลี่ยนแปลงต้องเสนอที่ประชุมพิจารณาใหม่</div>`;
+ if(p.status==='revise')T.gen+=`<div class="note">โครงการถูกส่งกลับให้แก้ไข กรุณาปรับปรุงตามข้อสังเกตแล้วส่งใหม่</div>`;
 
- h+=`<div class="card"><h3>ข้อมูลโครงการ</h3><dl class="kv" style="margin-top:14px">
+ T.gen+=`<div class="card"><h3>ข้อมูลทั่วไป</h3><dl class="kv" style="margin-top:14px">
   <dt>สถานะ</dt><dd><span class="b ${ST[p.status].c}">${ST[p.status].t}</span> &nbsp;<span class="dt ${l.c}"></span>${l.t}</dd>
   <dt>ผู้รับผิดชอบหลัก</dt><dd>${es(p.owner)}</dd>
   ${p.ownerTitle?`<dt>ตำแหน่ง</dt><dd style="font-weight:400">${es(p.ownerTitle)}</dd>`:''}
@@ -4889,27 +4945,41 @@ function openP(i){
   <dt>จำนวนครั้งที่จัด</dt><dd style="font-weight:400">${p.times||1} ครั้ง · จัดแล้ว ${timesDone(p)} ครั้ง</dd>
   ${p.location?`<dt>สถานที่จัด</dt><dd style="font-weight:400">${es(p.location)}</dd>`:''}
   ${p.participants?`<dt>ผู้เข้าร่วม</dt><dd style="font-weight:400">${es(p.participants)}</dd>`:''}
+ </dl></div>`;
+
+ /* ---- แท็บ "งบประมาณ" ---- */
+ T.bud+=`<div class="card"><h3>สรุปงบประมาณ</h3><dl class="kv" style="margin-top:14px">
   <dt>งบที่ขอ</dt><dd>${mn(p.budgetRequested)} บาท</dd>
   ${p.fundSource?`<dt>แหล่งงบประมาณ</dt><dd style="font-weight:400">${es(p.fundSource)}</dd>`:''}
   <dt>งบที่อนุมัติ</dt><dd>${p.budgetApproved!=null?mn(p.budgetApproved)+' บาท':'—'}${p.meetingRef?' · '+es(p.meetingRef):''}</dd>
   ${(p.status==='running'||p.status==='closed')&&p.approvedAt?`<dt>วันที่อนุมัติ (คก.บริหาร)</dt><dd style="font-weight:400">${fd(p.approvedAt)}${p.meetingRef?' · '+es(p.meetingRef):''}</dd>`:''}
   <dt>ใช้จ่ายสะสม</dt><dd>${mn(s)} บาท${b?` (คงเหลือ ${mn(b-s)} บาท)`:''}</dd>
-  ${p.rationale?`<dt>หลักการและเหตุผล</dt><dd style="font-weight:400">${nl(p.rationale)}</dd>`:''}
-  <dt>วัตถุประสงค์</dt><dd style="font-weight:400">${nl(p.objective)}</dd>
-  ${p.method?`<dt>วิธีดำเนินการ</dt><dd style="font-weight:400">${nl(p.method)}</dd>`:''}
-  ${p.target?`<dt>ตัวชี้วัดความสำเร็จ</dt><dd style="font-weight:400">${nl(p.target)}</dd>`:''}
-  ${p.benefit?`<dt>ประโยชน์ที่คาดว่าจะได้รับ</dt><dd style="font-weight:400">${nl(p.benefit)}</dd>`:''}
  </dl></div>`;
 
- if(gtHasData(p.gantt))h+=`<div class="card"><h3>ขั้นตอนการดำเนินงาน</h3><div style="margin-top:12px">${gtTable(p.gantt,false)}</div></div>`;
- if(bHasData(p.budget))h+=`<div class="card"><h3>งบประมาณรายรับ–รายจ่าย แยกหมวด</h3><div style="margin-top:12px">${bTable(p.budget,false)}</div>${(p.budget.note&&String(p.budget.note).trim())?`<div style="margin-top:12px;font-size:13px">${nl(p.budget.note)}</div>`:''}<div style="margin-top:12px"><button class="btn g s" onclick="exportBudgetCSV('${p.id}')">⬇ ดาวน์โหลด Excel (CSV)</button></div></div>`;
+ /* ---- แท็บ "รายละเอียดโครงการ" — ข้อความยาวล้วน จึงพับเก็บไว้ทีละหัวข้อ ---- */
+ const accRow=(t,v)=>{
+  if(v==null||!String(v).trim())return '';
+  const n=String(v).split(/\n+/).map(x=>x.trim()).filter(Boolean).length;
+  return `<details class="acc"><summary>${t}${n>1?` <span style="font-weight:400;color:var(--ink2);font-size:13px">· ${n} ข้อ</span>`:''}</summary>`
+   +`<div class="bd">${nl(v)}</div></details>`;
+ };
+ const accAll=accRow('หลักการและเหตุผล',p.rationale)+accRow('วัตถุประสงค์',p.objective)
+  +accRow('วิธีดำเนินการ',p.method)+accRow('ตัวชี้วัดความสำเร็จ',p.target)
+  +accRow('ประโยชน์ที่คาดว่าจะได้รับ',p.benefit);
+ if(accAll)T.det+=`<div class="card"><h3>รายละเอียดโครงการ</h3>
+  <div class="sb">แตะที่หัวข้อเพื่อกางอ่าน</div>
+  <div class="accbar"><button type="button" onclick="accAllTgl(this)">กางทั้งหมด</button></div>
+  ${accAll}</div>`;
 
- h+=`<div class="card"><h3>เอกสารโครงการ</h3><div class="sb">เอกสารทางการของโครงการนี้มีฉบับเดียว — <b>แบบข้อเสนอขอโครงการ</b> (ตรวจทานก่อนสั่งพิมพ์ · บันทึกเป็น PDF ได้)</div>
+ if(gtHasData(p.gantt))T.plan+=`<div class="card"><h3>ขั้นตอนการดำเนินงาน</h3><div style="margin-top:12px">${gtTable(p.gantt,false)}</div></div>`;
+ if(bHasData(p.budget))T.bud+=`<div class="card"><h3>งบประมาณรายรับ–รายจ่าย แยกหมวด</h3><div style="margin-top:12px">${bTable(p.budget,false)}</div>${(p.budget.note&&String(p.budget.note).trim())?`<div style="margin-top:12px;font-size:13px">${nl(p.budget.note)}</div>`:''}<div style="margin-top:12px"><button class="btn g s" onclick="exportBudgetCSV('${p.id}')">⬇ ดาวน์โหลด Excel (CSV)</button></div></div>`;
+
+ T.doc+=`<div class="card"><h3>เอกสารโครงการ</h3><div class="sb">เอกสารทางการของโครงการนี้มีฉบับเดียว — <b>แบบข้อเสนอขอโครงการ</b> (ตรวจทานก่อนสั่งพิมพ์ · บันทึกเป็น PDF ได้)</div>
   <div style="margin-top:10px"><button class="btn a" onclick="printProposalForm('${p.id}')">พิมพ์แบบข้อเสนอขอโครงการ (PDF)</button></div>
   <div class="sb" style="margin-top:8px">พิมพ์เฉพาะหัวข้อที่กรอกไว้ แล้วไล่เลขให้ติดกัน พร้อมตารางขั้นตอนการดำเนินงานและตารางงบประมาณรายหมวด (ถ้ากรอกไว้) · เมื่อโครงการได้รับอนุมัติแล้ว จะต่อท้ายด้วย<b>ผลการดำเนินงาน</b>ให้เองในฉบับเดียวกัน</div></div>`;
 
  const rm=regMetrics(p),ra=reps(p);
- h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+ T.plan+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
    <h3>ทะเบียนรายโครงการ</h3>
    <button class="btn a s" onclick="printProjectRegister('${p.id}')">พิมพ์ทะเบียนโครงการนี้</button></div>
   <div class="sb">สรุปจำนวนครั้งและการใช้งบประมาณของโครงการ</div>
@@ -4938,10 +5008,37 @@ function openP(i){
   acts.push(`<button class="btn a" onclick="closeP('${p.id}')">✅ บันทึกผลสัมฤทธิ์และปิดโครงการ</button>`);
  }
  if(canManage(p))acts.push(`<button class="btn" style="background:var(--bad)" onclick="delP('${p.id}')">ลบโครงการ</button>`);
- if(acts.length)h+=`<div class="card"><h3>ดำเนินการ</h3><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${acts.join('')}</div></div>`;
+ if(acts.length)T.gen+=`<div class="card"><h3>ดำเนินการ</h3><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${acts.join('')}</div></div>`;
 
- $('dwB').innerHTML=h;$('dw').classList.add('on');$('mask').classList.add('on');
+ /* แท็บไหนไม่มีข้อมูลก็ไม่ต้องขึ้น — ไม่ให้กดแล้วเจอหน้าว่าง */
+ const TABS=[['gen','ภาพรวม',''],['det','รายละเอียดโครงการ',''],['bud','งบประมาณ',''],
+             ['plan','แผน & ผลการจัด',ra.length?String(ra.length):''],['doc','เอกสาร','']]
+   .filter(x=>String(T[x[0]]||'').trim());
+ const bar=`<div class="dwtabs" id="dwTabs">${TABS.map((x,i)=>
+   `<button type="button" data-k="${x[0]}" class="${i===0?'on':''}" onclick="dwTab('${x[0]}')">${x[1]}${x[2]?`<span class="n">${x[2]}</span>`:''}</button>`).join('')}</div>`;
+ const panes=TABS.map((x,i)=>`<div class="pane ${i===0?'on':''}" data-k="${x[0]}">${T[x[0]]}</div>`).join('');
+ $('dwB').innerHTML=bar+panes;
+ $('dw').classList.add('on');$('mask').classList.add('on');
+ dwStick();
 }
+/* แถบสารบัญต้องหนีบอยู่ใต้หัวกล่อง ซึ่งความสูงเปลี่ยนตามความยาวชื่อโครงการ */
+function dwStick(){
+ const t=$('dwTabs'),hd=document.querySelector('#dw .dwh');
+ if(t&&hd)t.style.top=Math.round(hd.getBoundingClientRect().height-1)+'px';
+}
+function accAllTgl(btn){
+ const box=btn.closest('.card');if(!box)return;
+ const d=[...box.querySelectorAll('details.acc')];
+ const open=!d.every(x=>x.open);
+ d.forEach(x=>{x.open=open});
+ btn.textContent=open?'ย่อทั้งหมด':'กางทั้งหมด';
+}
+function dwTab(k){
+ document.querySelectorAll('#dwB .pane').forEach(e=>e.classList.toggle('on',e.getAttribute('data-k')===k));
+ document.querySelectorAll('#dwTabs button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-k')===k));
+ const d=$('dw');if(d)d.scrollTop=0;
+}
+window.addEventListener('resize',function(){if($('dw')&&$('dw').classList.contains('on'))dwStick();});
 function closeDW(){$('dw').classList.remove('on');$('mask').classList.remove('on')}
 function setKpi(i,k){const p=gid(i);const o=p.kpi;p.kpi=k;hist(p,'ปรับตัวชี้วัด (SDA)',`${o==='NA'?'ยังไม่ระบุ':o} → ${k==='NA'?'ยังไม่ระบุ':k}`);log('ปรับตัวชี้วัด (SDA)',p.code,k);save();paint();toast('บันทึกตัวชี้วัด (SDA) แล้ว')}
 function hist(p,h,m){p.history=p.history||[];p.history.push({ts:new Date().toISOString(),by:USER,h,m})}
@@ -5603,7 +5700,7 @@ function openShow(kind){
     ${[['จำนวนโครงการ',list.length+' โครงการ'],['งบประมาณที่ขอรวม',mn(tot)+' บาท'],['ผู้เสนอ',[...new Set(list.map(p=>p.owner))].length+' หน่วยงาน']]
     .map(([k,v])=>`<div><div style="font-size:13px;color:var(--ink2)">${k}</div><div class="sh-n">${v}</div></div>`).join('')}</div></div>`);
   list.forEach((p,i)=>sheets.push(`<div class="sheet">${head(p.code,`วาระที่ ${i+1} จาก ${list.length}`)}
-   <h4>${es(p.name)}</h4><div class="mta">${es(p.owner)} · ${es(p.dept)}${p.eventDate?' · '+es(p.eventDate):''}</div>
+   <h4>${es(p.name)}</h4><div class="mta">${es(p.owner)}${p.dept?' · '+es(p.dept):''}${planDate(p)?' · วันที่จัด '+es(planDate(p)):''}</div>
    <div class="sh-b">
     <div style="overflow:hidden">
      <h5>วัตถุประสงค์</h5><p>${nl(p.objective)}</p>
@@ -5639,7 +5736,7 @@ function openShow(kind){
    const rs=reps(p),last=lastRep(p),l=lamp(p),b=p.budgetApproved||0,s=spent(p),pc=progress(p);
    const lbg={g:'var(--ok-bg)',y:'var(--warn-bg)',r:'var(--bad-bg)',n:'#f0efec'}[l.c];
    const lfg={g:'var(--ok)',y:'var(--warn)',r:'var(--bad)',n:'#7a7568'}[l.c];
-   sheets.push(`<div class="sheet">${head(p.code,'')}
+   sheets.push(`<div class="sheet" data-pid="${p.id}">${head(p.code,'')}
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
      <h4 style="font-size:34px">${es(p.name)}</h4>
      <span style="background:${lbg};color:${lfg};font-size:16px;font-weight:800;padding:6px 18px;border-radius:20px;white-space:nowrap">${l.t}</span>
@@ -5647,6 +5744,7 @@ function openShow(kind){
     <div class="mta"><b>SDA:</b> ${p.kpi==='NA'?'-':`<span class="kpi">${es(p.kpi)}</span> ${es(KPIS[p.kpi]||'')}`}</div>
     <div class="mta"><b>ผู้รับผิดชอบโครงการ (ประธาน):</b> ${es(p.owner)}</div>
     <div class="mta"><b>ผู้ร่วมโครงการ:</b> ${(p.team&&[].concat(p.team).filter(Boolean).length)?es([].concat(p.team).filter(Boolean).join(', ')):'-'}</div>
+    <div class="mta"><b>วันที่จัด (ตามที่ระบุในโครงการ):</b> ${planDate(p)?es(planDate(p)):'-'}${p.times?` · กำหนดจัด <b>${p.times}</b> ครั้ง`:''}</div>
     ${last&&last.issue?`<div style="background:var(--bad-bg);border:1px solid var(--bad);border-radius:9px;padding:10px 16px;margin-top:10px;display:flex;gap:10px;align-items:flex-start"><span style="font-size:19px;line-height:1.3">⚠️</span><div><div style="font-size:13px;font-weight:800;color:var(--bad)">ปัญหาอุปสรรค — ต้องการการพิจารณา</div><div style="font-size:14.5px;color:var(--bad);margin-top:2px">${nl(last.issue)}</div></div></div>`:''}
     <div class="sh-b" style="margin-top:${last&&last.issue?'12px':'18px'}">
      <div style="overflow:hidden">
@@ -5717,16 +5815,106 @@ function openShow(kind){
 
  if(sheets.length<=1)return toast('ยังไม่มีข้อมูลเพียงพอสำหรับชุดนำเสนอนี้');
  SLIDES=sheets;SIDX=0;
+ SHOWSID=kind+'-'+Date.now();      /* รอบการนำเสนอหนึ่งครั้ง = บันทึกหนึ่งชุด */
+ SHNPID=null;
  $('showT').textContent=title;
  $('stage').innerHTML=sheets.join('');
  $('show').classList.add('on');
+ $('shNote').classList.remove('on','min');
+ const tg=$('shnTgl');if(tg)tg.textContent='ย่อ';
+ shnBind();
  showSlide();
 }
 function showSlide(){
+ shnFlush();                                   /* ย้ายสไลด์ — บันทึกของเดิมให้เรียบร้อยก่อน */
  const el=$('stage').children;
  [...el].forEach((s,i)=>s.classList.toggle('on',i===SIDX));
  $('showP').textContent=`สไลด์ ${SIDX+1} / ${el.length}`;
  fitSlides();
+ shnSync();
+}
+
+/* ======================================================================
+   เรื่องที่นำเสนอ / การเปลี่ยนแปลง — เลขานุการพิมพ์ได้ระหว่างฉายสไลด์
+   เก็บที่ p.mnotes = [{sid,at,by,text}]  (sid = รอบการนำเสนอหนึ่งครั้ง)
+   พิมพ์ซ้ำในรอบเดิม = แก้ข้อความเดิม · รอบใหม่ = เพิ่มรายการใหม่
+   ====================================================================== */
+let SHOWSID=null, SHNT=null, SHNPID=null;
+/* วันที่จัดตามที่หัวหน้าโครงการระบุไว้ในโครงการ — ใช้ค่าเดียวกับแบบข้อเสนอขอโครงการ
+   คือช่วงวันเริ่ม–สิ้นสุด และ/หรือข้อความ "กำหนดจัดกิจกรรม" ที่พิมพ์ไว้ */
+function planDate(p){
+ if(!p)return '';
+ const a=[];
+ if(p.startDate||p.endDate)a.push((p.startDate?fd(p.startDate):'…')+' ถึง '+(p.endDate?fd(p.endDate):'…'));
+ if(p.eventDate&&String(p.eventDate).trim())a.push(String(p.eventDate).trim());
+ return a.join('  ·  ');
+}
+function mnotes(p){return (p&&Array.isArray(p.mnotes))?p.mnotes:[];}
+function mnoteLast(p){const a=mnotes(p).filter(x=>x&&String(x.text||'').trim());return a.length?a[a.length-1]:null;}
+function mnoteText(p){const x=mnoteLast(p);return x?String(x.text||'').trim():'';}
+/* ข้อความสำหรับคอลัมน์ "รายงาน/เปลี่ยนแปลง" — เฉพาะข้อความที่บันทึกไว้
+   ส่วนวันที่ประชุมไปแสดงที่หัวคอลัมน์ ไม่ซ้ำซ้อนในทุกบรรทัด */
+function mnoteCell(p){return mnoteText(p);}
+/* แปลงเวลาที่บันทึก เป็นวันที่ตามเวลาในประเทศไทย
+   (ห้ามตัดจากข้อความ ISO ตรงๆ เพราะนั่นเป็นเวลา UTC จะคลาดไป 1 วันถ้าบันทึกก่อน 07:00 น.) */
+function tsDay(t){const d=new Date(t);
+ return isNaN(d.getTime())?String(t||'').slice(0,10)
+  :d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* วันที่ที่บันทึกข้อความไว้ (= วันประชุมที่นำเสนอ) ของโครงการนั้น */
+function mnoteDate(p){const x=mnoteLast(p);return (x&&x.at)?fd(tsDay(x.at)):'';}
+/* วันประชุมล่าสุดของชุดโครงการที่กำลังแสดง — ใช้เขียนกำกับไว้ที่หัวคอลัมน์ */
+function mnoteMeetDate(ps){
+ const a=(ps||[]).map(p=>{const x=mnoteLast(p);return x&&x.at?x.at:'';}).filter(Boolean).sort();
+ return a.length?fd(tsDay(a[a.length-1])):'';
+}
+
+function shnCur(){const el=$('stage').children[SIDX];const id=el&&el.getAttribute&&el.getAttribute('data-pid');return id?gid(id):null;}
+function shnToggle(){const b=$('shNote');b.classList.toggle('min');$('shnTgl').textContent=b.classList.contains('min')?'ขยาย':'ย่อ';fitSlides();}
+function shnSync(){
+ const box=$('shNote');if(!box)return;
+ const p=shnCur();
+ const was=box.classList.contains('on');
+ /* เฉพาะเลขานุการเท่านั้นที่พิมพ์ได้ และเฉพาะสไลด์ที่เป็นของโครงการ */
+ if(ROLE!=='sec'||!p){box.classList.remove('on');SHNPID=null;if(was)fitSlides();return;}
+ box.classList.add('on');SHNPID=p.id;
+ if(!was)fitSlides();          /* แถบเพิ่งโผล่ — พื้นที่สไลด์เล็กลง ต้องย่อให้พอดีใหม่ */
+ $('shnWho').textContent=p.code+' · '+p.name;
+ const mine=mnotes(p).filter(x=>x&&x.sid===SHOWSID)[0];
+ $('shnTx').value=mine?String(mine.text||''):'';
+ $('shnStat').textContent=mine?'บันทึกแล้ว':'';
+ const prev=mnotes(p).filter(x=>x&&x.sid!==SHOWSID&&String(x.text||'').trim()).pop();
+ $('shnPv').textContent=prev?('ครั้งก่อน ('+(prev.at?fd(prev.at.slice(0,10)):'-')+'): '+prev.text):'';
+}
+function shnWrite(pid,txt){
+ const p=gid(pid);if(!p)return;
+ p.mnotes=Array.isArray(p.mnotes)?p.mnotes:[];
+ const i=p.mnotes.findIndex(x=>x&&x.sid===SHOWSID);
+ const t=String(txt||'').trim();
+ if(!t){ if(i>=0)p.mnotes.splice(i,1); }
+ else if(i>=0){ p.mnotes[i].text=t; p.mnotes[i].at=new Date().toISOString(); p.mnotes[i].by=USER; }
+ else { p.mnotes.push({sid:SHOWSID,at:new Date().toISOString(),by:USER,text:t});
+        hist(p,'บันทึกเรื่องที่นำเสนอ/การเปลี่ยนแปลง','ระหว่างการนำเสนอความคืบหน้า'); }
+ save();
+}
+function shnFlush(){
+ if(SHNT){clearTimeout(SHNT);SHNT=null;}
+ const tx=$('shnTx');
+ if(SHNPID&&tx&&$('shNote').classList.contains('on'))shnWrite(SHNPID,tx.value);
+}
+function shnSave(manual){
+ shnFlush();
+ $('shnStat').textContent='บันทึกแล้ว';
+ if(manual){paintReg&&paintReg();toast('✅ บันทึกเรื่องที่นำเสนอแล้ว');}
+}
+function shnBind(){
+ const tx=$('shnTx');if(!tx||tx._b)return;tx._b=1;
+ tx.addEventListener('input',function(){
+  $('shnStat').textContent='กำลังบันทึก…';
+  if(SHNT)clearTimeout(SHNT);
+  const pid=SHNPID,v=tx.value;
+  SHNT=setTimeout(function(){SHNT=null;shnWrite(pid,v);$('shnStat').textContent='บันทึกแล้ว';},700);
+ });
+ tx.addEventListener('blur',function(){shnFlush();});
 }
 function fitSlides(){
  const stage=$('stage');if(!stage)return;
@@ -5739,9 +5927,15 @@ function fitSlides(){
 }
 window.addEventListener('resize',function(){var sh=$('show');if(sh&&sh.classList.contains('on'))fitSlides();});
 function slide(d){const n=$('stage').children.length;SIDX=Math.min(n-1,Math.max(0,SIDX+d));showSlide()}
-function closeShow(){$('show').classList.remove('on')}
+function closeShow(){shnFlush();$('show').classList.remove('on');paintReg&&paintReg();}
 document.addEventListener('keydown',e=>{
  if(!$('show').classList.contains('on'))return;
+ /* ขณะเคอร์เซอร์อยู่ในช่องพิมพ์ ปุ่มลูกศรและ space ต้องใช้พิมพ์ข้อความตามปกติ */
+ const t=e.target,tag=t&&t.tagName;
+ if(tag==='TEXTAREA'||tag==='INPUT'||tag==='SELECT'||(t&&t.isContentEditable)){
+  if(e.key==='Escape')t.blur();
+  return;
+ }
  if(e.key==='ArrowRight'||e.key===' ')slide(1);
  if(e.key==='ArrowLeft')slide(-1);
  if(e.key==='Escape')closeShow();
