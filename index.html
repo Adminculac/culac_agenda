@@ -2919,23 +2919,23 @@ const MENU=[
  {id:'shared',t:'โครงการที่รับผิดชอบร่วม',r:['owner'],n:()=>shared().length},
  {gp:'งานพิจารณาของฝ่าย',r:['deputy']},
  {id:'deputy',t:'พิจารณาโครงการของฝ่าย',r:['deputy'],n:()=>deputyQueue().length},
- {gp:'ติดตามโครงการ',r:['sec','exec','deputy']},
- {id:'dash',t:'ภาพรวม',r:['sec','exec','deputy']},
- {id:'deputy',t:'เสนอรองผู้อำนวยการ',r:['sec'],n:()=>deputyQueue().length},
- {id:'meet',t:'รับ & อนุมัติโครงการ',r:['sec','exec'],n:()=>fy().filter(p=>p.status==='submitted').length},
- {id:'reg',t:'ทะเบียนโครงการ',r:['sec','exec','deputy'],n:()=>fyPub().length},
- {id:'summary',t:'ตารางสรุปโครงการ',r:['sec']},
+ {gp:'ติดตามโครงการ',r:['admin','exec','deputy','sec']},
+ {id:'dash',t:'ภาพรวม',r:['admin','exec','deputy','sec']},
+ {id:'deputy',t:'เสนอรองผู้อำนวยการ',r:['admin'],n:()=>deputyQueue().length},
+ {id:'meet',t:'รับ & อนุมัติโครงการ',r:['admin','exec'],n:()=>fy().filter(p=>p.status==='submitted').length},
+ {id:'reg',t:'ทะเบียนโครงการ',r:['admin','exec','deputy','sec'],n:()=>fyPub().length},
+ {id:'summary',t:'ตารางสรุปโครงการ',r:['admin']},
+ {id:'docs',t:'เอกสารนำเสนอ',r:['admin','sec']},
  {id:'mine',t:'โครงการของฉัน',r:['exec'],n:()=>owned().length},
  {gp:'งานในฐานะผู้รับผิดชอบโครงการ',r:['deputy']},
  {id:'mine',t:'โครงการของฉัน',r:['deputy'],n:()=>owned().length},
  {id:'report',t:'รายงานความคืบหน้า',r:['deputy'],n:()=>owned().filter(p=>p.status==='running').length},
- {id:'docs',t:'เอกสารนำเสนอ',r:['sec']},
- {gp:'หลังบ้าน',r:['sec']},
- {id:'audit',t:'บันทึกการดำเนินการ',r:['sec']},
- {id:'settings',t:'ตั้งค่าระบบ',r:['sec']},
- {gp:'งานในฐานะผู้รับผิดชอบโครงการ',r:['sec']},
- {id:'mine',t:'โครงการของฉัน',r:['sec'],n:()=>owned().length},
- {id:'report',t:'รายงานความคืบหน้า',r:['sec'],n:()=>fy().filter(p=>p.status==='running').length}
+ {gp:'หลังบ้าน',r:['admin']},
+ {id:'audit',t:'บันทึกการดำเนินการ',r:['admin']},
+ {id:'settings',t:'ตั้งค่าระบบ',r:['admin']},
+ {gp:'งานในฐานะผู้รับผิดชอบโครงการ',r:['admin','sec']},
+ {id:'mine',t:'โครงการของฉัน',r:['admin','sec'],n:()=>owned().length},
+ {id:'report',t:'รายงานความคืบหน้า',r:['admin','sec'],n:()=>owned().filter(p=>p.status==='running').length}
 ];
 
 const API_BAKED   = '';   // ใส่ URL Web App ที่ Deploy (ผูกถาวรกับไฟล์นี้ — ใช้ตอนสร้างไฟล์แจกจ่าย)
@@ -2994,7 +2994,7 @@ function queuePush(){SYNC.pending=true;renderSync();clearTimeout(_pushT);_pushT=
 
 /* ===== ซิงก์แบบ "ทีละรายการ" (per-record) — ส่ง/ดึงเฉพาะรายการที่เปลี่ยน =====
    SYNCED = สแนปช็อตของสิ่งที่ซิงก์ไปแล้ว (เก็บเป็นสตริง JSON ต่อรายการ ไว้เทียบ)  */
-const META_KEYS=['persons','roles','depts','emails','pw','kpis','seq','intake','meetDates','meetings','years','fy'];
+const META_KEYS=['persons','roles','rolesV2','depts','emails','pw','kpis','seq','intake','meetDates','meetings','years','fy'];
 const HAD_LOCAL=!!localStorage.getItem(KEY);
 let SYNCED={projects:{},kv:{}};
 try{const _s=localStorage.getItem(LS_SYNCED);if(_s)SYNCED=JSON.parse(_s)}catch(e){}
@@ -3179,7 +3179,7 @@ function importBackup(input){
  rd.readAsText(f,'UTF-8');
 }
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
-const BUILD='2569-11-18';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
+const BUILD='2569-11-25-v';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
 const PFX='CULAC-PRJ-';
 const DRAFT_CODE=PFX+'(ร่าง)'; // ยังไม่ออกเลขที่จริงจนกว่าจะกด "ส่งเสนอโครงการ"
 function code(){DB.seq[FY]=(DB.seq[FY]||0)+1;return PFX+String(DB.seq[FY]).padStart(3,'0')}
@@ -3212,7 +3212,7 @@ function expect(p){
 const persons=()=>(DB.persons&&DB.persons.length)?DB.persons:STAFF;
 function canFill(p){return !!p&&p.owner===USER;}
 /* เลขานุการดูแลระบบได้ทุกโครงการ ส่วนหัวหน้าโครงการแก้ไขได้เฉพาะโครงการของตนเอง */
-function canManage(p){return ROLE==='sec'||canFill(p);}
+function canManage(p){return isAdm()||canFill(p);}
 
 function buildNav(){
  const bt=$('buildTag');if(bt)bt.textContent=BUILD;
@@ -3233,12 +3233,22 @@ function go(id){
 }
 function toggleNav(){const s=$('side'),o=$('navov');const on=s.classList.toggle('open');o.classList.toggle('on',on)}
 function closeNav(){const s=$('side'),o=$('navov');if(s)s.classList.remove('open');if(o)o.classList.remove('on')}
-const ROLE_NAME={owner:'หัวหน้าโครงการ',deputy:'รองผู้อำนวยการฝ่าย',sec:'เลขานุการ',exec:'ผู้บริหาร'};
+const ROLE_NAME={owner:'หัวหน้าโครงการ',deputy:'รองผู้อำนวยการฝ่าย',
+ sec:'เลขานุการ (นำเสนอในที่ประชุม)',admin:'ผู้ดูแลระบบ',exec:'ผู้บริหาร'};
+/* ---- ตัวช่วยตรวจสิทธิ์ ใช้แทนการเทียบชื่อบทบาทตรงๆ ให้แก้จุดเดียวได้ในอนาคต ---- */
+const isAdm   =()=>ROLE==='admin';                 /* ผู้ดูแลระบบ — ทำได้ทุกอย่าง */
+const isSecPre=()=>ROLE==='sec';                   /* เลขานุการผู้นำเสนอในที่ประชุม */
+const canMeetNote=()=>isAdm()||isSecPre();         /* บันทึกเรื่องที่นำเสนอ/การเปลี่ยนแปลง */
+const canKpi     =()=>isAdm();                     /* กำหนดตัวชี้วัด (SDA) */
 const DEFAULT_ROLES={};
 DEFAULT_ROLES[STAFF[0]]='exec';   // ผู้อำนวยการ (ผู้บริหาร)
-DEFAULT_ROLES[STAFF[4]]='sec';    // นางปาริชาติ ลีอริยะ (เลขานุการ)
-DEFAULT_ROLES[STAFF[15]]='sec';   // เลขานุการ
-const roleOf=name=>(DB.roles&&DB.roles[name])?DB.roles[name]:(DEFAULT_ROLES[name]||(isDeputy(name)?'deputy':'owner'));
+DEFAULT_ROLES[STAFF[4]]='admin';  // นางปาริชาติ ลีอริยะ (ผู้ดูแลระบบ)
+DEFAULT_ROLES[STAFF[15]]='admin'; // ผู้ดูแลระบบ
+const roleOf=name=>{
+ const r=DB.roles&&DB.roles[name];
+ if(r&&ROLE_NAME[r])return r;                      /* บทบาทที่ยกเลิกไปแล้วจะไม่ค้างจนเข้าระบบไม่ได้ */
+ return DEFAULT_ROLES[name]||(isDeputy(name)?'deputy':'owner');
+};
 const emailOf=name=>(DB.emails&&DB.emails[name])||EMAILS[name]||'';
 const personByEmail=email=>{
  const e=(email||'').trim().toLowerCase();
@@ -3382,7 +3392,7 @@ function paintReport(){
 function paintIntake(){
  const el=$('intakeCtl');if(!el)return;
  const open=isOpen(FY),cnt=fy().filter(p=>p.status==='submitted').length;
- if(ROLE==='sec'){
+ if(isAdm()){
   el.innerHTML=`<div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-left:3px solid var(--accent)">
    <div style="flex:1;min-width:240px">
     <h3 style="margin-bottom:2px">การเปิดรับข้อเสนอโครงการ ปีงบประมาณ ${FY}</h3>
@@ -3916,8 +3926,12 @@ function printProposalForm(id){
  table.bt tr.c td{background:#f6f4f0;font-weight:600}
  table.bt tr.s td{background:#eeebe5;font-weight:600}
  table.bt tr.t td{background:#1b2a4a;color:#fff;font-weight:600}
- .sg{display:flex;justify-content:center;margin-top:18px;padding-top:4px;page-break-inside:avoid}
- .sg>div{width:52%;text-align:center;font-size:13.5px;color:#000;line-height:1.55}
+ .sg{display:flex;justify-content:center;margin-top:20px;padding-top:4px;page-break-inside:avoid}
+ .sg>div{width:78%;text-align:center;font-size:13.5px;color:#000;line-height:1.6;
+  border:1px solid #c8671a;border-radius:7px;padding:9px 16px;background:#fdf8f3}
+ .sg .sbt{font-size:12.5px;color:#000}
+ .sg .sbn{font-weight:600;margin-top:3px}
+ .sg .sbd{font-weight:600;color:#a9540f;margin-top:2px}
  .appr{border:1px solid #2e7d32;border-radius:6px;padding:10px 14px;margin-top:24px;font-size:14px;background:#f3faf4;color:#000;page-break-inside:avoid;break-inside:avoid}
  .appr b{color:#2e7d32}
  .rs{margin-top:20px;page-break-inside:auto}
@@ -3962,9 +3976,11 @@ function printProposalForm(id){
   <div class="cd"><div>รหัสโครงการ <b>${es(p.code)}</b></div><div>สถานะ: ${es((ST[p.status]||{}).t||p.status)}</div></div>
   ${ITEMS}
   ${RESULT}
-  <div class="sg">
-   <div><div class="ln"></div>( ${es(p.owner)} )<div>ผู้เสนอโครงการ / หัวหน้าโครงการ</div>${has(p.ownerTitle)?`<div style="font-size:12.5px">${es(p.ownerTitle)}</div>`:''}</div>
-  </div>
+  ${(()=>{const si=submitInfo(p);return `<div class="sg"><div>
+    <div class="sbt">ยื่นคำขอผ่านระบบบริหารโครงการประจำปี ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย</div>
+    <div class="sbn">ผู้ยื่นคำขอ: ${es((si&&si.by)||p.owner)}${has(p.ownerTitle)?' · '+es(p.ownerTitle):''}</div>
+    <div class="sbd">${si&&si.at?fdtTh(si.at):'ยังไม่ได้ยื่นคำขอเข้าระบบ'}</div>
+   </div></div>`;})()}
   ${appr?`<div class="appr"><b>ผลการพิจารณาของคณะกรรมการบริหารศูนย์ฯ</b><br>
     มติ: อนุมัติ${p.meetingRef?' ('+es(p.meetingRef)+')':''}${p.approvedAt?' · วันที่อนุมัติ '+fd(p.approvedAt):''}<br>
     อนุมัติงบประมาณ ${p.budgetApproved!=null?mn(p.budgetApproved):mn(p.budgetRequested)} บาท${p.condition?'<br>เงื่อนไข: '+nl(es(p.condition)):''}</div>`
@@ -4796,12 +4812,12 @@ function exportPendingCSV(){
 }
 /* โครงการที่เสนอรองผู้อำนวยการท่านนี้เพื่อพิจารณา — เลขานุการเห็นทุกฝ่าย */
 function deputyQueue(){
- return fy().filter(p=>p.status==='deputy'&&(ROLE==='sec'||deputyOfProject(p)===USER));
+ return fy().filter(p=>p.status==='deputy'&&(isAdm()||deputyOfProject(p)===USER));
 }
 function paintDeputy(){
  const box=$('deputyList');if(!box)return;
  const q=deputyQueue();
- const done=fy().filter(p=>p.deputyAt&&p.status!=='deputy'&&(ROLE==='sec'||deputyOfProject(p)===USER));
+ const done=fy().filter(p=>p.deputyAt&&p.status!=='deputy'&&(isAdm()||deputyOfProject(p)===USER));
  box.innerHTML=`
   <div class="card"><h3 style="margin:0">รอพิจารณาเห็นชอบ</h3>
    <div class="sb">เห็นชอบแล้วระบบจะส่งต่อให้เลขานุการบรรจุเข้าวาระคณะกรรมการบริหาร · ถ้ายังไม่พร้อม ส่งกลับให้ผู้เสนอแก้ไขได้</div>
@@ -4821,7 +4837,7 @@ function paintDeputy(){
 }
 function deputyOk(id){
  const p=gid(id);if(!p)return;
- if(ROLE!=='sec'&&deputyOfProject(p)!==USER)return toast('โครงการนี้ไม่ได้อยู่ในฝ่ายที่ท่านดูแล');
+ if(!isAdm()&&deputyOfProject(p)!==USER)return toast('โครงการนี้ไม่ได้อยู่ในฝ่ายที่ท่านดูแล');
  p.status='submitted';p.deputy=deputyOfProject(p)||USER;p.deputyAt=new Date().toISOString();p.deputyBy=USER;
  hist(p,'รองผู้อำนวยการฝ่ายเห็นชอบ',es(p.deputy||USER));
  log('รองผู้อำนวยการฝ่ายเห็นชอบ',p.code,p.name);
@@ -4829,7 +4845,7 @@ function deputyOk(id){
 }
 function deputyBack(id){
  const p=gid(id);if(!p)return;
- if(ROLE!=='sec'&&deputyOfProject(p)!==USER)return toast('โครงการนี้ไม่ได้อยู่ในฝ่ายที่ท่านดูแล');
+ if(!isAdm()&&deputyOfProject(p)!==USER)return toast('โครงการนี้ไม่ได้อยู่ในฝ่ายที่ท่านดูแล');
  const note=prompt('ข้อสังเกตถึงผู้เสนอโครงการ (ไม่ใส่ก็ได้)','')||'';
  p.status='revise';p.deputyNote=note.trim();p.deputyAt=new Date().toISOString();p.deputyBy=USER;
  hist(p,'รองผู้อำนวยการฝ่ายส่งกลับแก้ไข',note.trim());
@@ -4846,7 +4862,7 @@ function paintMeet(){
    ${wait.length?wait.map(p=>`<div class="sub" style="padding:13px 16px">
      <div class="nm" style="flex:1"><b>${es(p.name)}</b><small><span class="cd">${p.code}</span> · ${es(p.owner)} · ขอ ${mn(p.budgetRequested)} บาท</small></div>
      <button class="btn s g" onclick="openP('${p.id}')">ดู</button>
-     ${ROLE==='sec'?`<button class="btn s a" onclick="openRes('${p.id}')">บันทึกมติ</button>`:''}
+     ${isAdm()?`<button class="btn s a" onclick="openRes('${p.id}')">บันทึกมติ</button>`:''}
      <button class="btn s g" onclick="back('${p.id}')">ส่งกลับแก้ไข</button></div>`).join('')
     :'<div class="empty">ไม่มีโครงการรอพิจารณา</div>'}
   </div>
@@ -4860,7 +4876,7 @@ function paintMeet(){
 function paintDocs(){
  $('docCards').innerHTML=`<div class="card" style="margin:0;display:flex;flex-direction:column;max-width:520px">
    <h3>รายงานความคืบหน้าโครงการ</h3>
-   <div class="sb" style="flex:1">ชุดสไลด์นำเสนอความคืบหน้าโครงการสำหรับการประชุมศูนย์ฯ (รายโครงการ พร้อมตัวชี้วัด (SDA) · % ที่ระบบคำนวณ · รายการการจัดและงบที่ใช้แต่ละครั้ง)${ROLE==='sec'?'<div style="margin-top:6px;color:var(--navy)"><b>ระหว่างฉายสไลด์:</b> เลขานุการพิมพ์เรื่องที่นำเสนอ/การเปลี่ยนแปลงของแต่ละโครงการได้ที่แถบด้านล่างจอ ระบบบันทึกอัตโนมัติ และนำไปขึ้นคอลัมน์ <b>รายงาน/เปลี่ยนแปลง</b> ในทะเบียนโครงการให้เอง</div>':''}</div>
+   <div class="sb" style="flex:1">ชุดสไลด์นำเสนอความคืบหน้าโครงการสำหรับการประชุมศูนย์ฯ (รายโครงการ พร้อมตัวชี้วัด (SDA) · % ที่ระบบคำนวณ · รายการการจัดและงบที่ใช้แต่ละครั้ง)${canMeetNote()?'<div style="margin-top:6px;color:var(--navy)"><b>ระหว่างฉายสไลด์:</b> เลขานุการพิมพ์เรื่องที่นำเสนอ/การเปลี่ยนแปลงของแต่ละโครงการได้ที่แถบด้านล่างจอ ระบบบันทึกอัตโนมัติ และนำไปขึ้นคอลัมน์ <b>รายงาน/เปลี่ยนแปลง</b> ในทะเบียนโครงการให้เอง</div>':''}</div>
    <div style="font-size:13px;color:var(--accent2);background:var(--accent-bg);border-radius:8px;padding:7px 12px;margin-bottom:14px">สรุปความคืบหน้าประจำปีงบประมาณ ${FY}</div>
    <button class="btn a" onclick="openShow('progress')">เปิดชุดนำเสนอความคืบหน้า</button></div>`;
 }
@@ -5043,6 +5059,18 @@ function openP(i){
  if(p.status==='revise')T.gen+=`<div class="note">โครงการถูกส่งกลับให้แก้ไข กรุณาปรับปรุงตามข้อสังเกตแล้วส่งใหม่${(p.deputyNote&&String(p.deputyNote).trim())?`<div style="margin-top:6px"><b>ข้อสังเกตจาก${es(DEPUTY_TITLE[p.deputyBy]||'รองผู้อำนวยการฝ่าย')}:</b> ${nl(p.deputyNote)}</div>`:''}</div>`;
  if(p.status==='deputy')T.gen+=`<div class="note i">เสนอ <b>${es(DEPUTY_TITLE[deputyOfProject(p)]||'รองผู้อำนวยการฝ่าย')}</b>${deputyOfProject(p)?' ('+es(deputyOfProject(p))+')':''} เพื่อพิจารณาเห็นชอบ ก่อนเลขานุการบรรจุเข้าวาระคณะกรรมการบริหาร</div>`;
 
+ if(canMeetNote()||mnoteText(p)){
+  const nt=mnoteText(p),nd=mnoteDate(p);
+  T.gen+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h3 style="margin:0">รายงาน/เปลี่ยนแปลง${nd?` <span style="font-weight:400;font-size:13.5px;color:var(--ink2)">(ประชุมวันที่ ${nd})</span>`:''}</h3>
+    ${canMeetNote()?`<div style="display:flex;gap:8px">
+      <button class="btn g s" onclick="mnoteEdit('${p.id}')">${nt?'✏️ แก้ไข':'＋ เพิ่มบันทึก'}</button>
+      ${nt?`<button class="btn g s" onclick="mnoteDel('${p.id}')">🗑 ลบ</button>`:''}</div>`:''}
+   </div>
+   <div class="sb">ข้อความที่เลขานุการบันทึกไว้ตอนนำเสนอในที่ประชุม</div>
+   ${nt?`<div style="margin-top:8px;font-size:14px;color:var(--ink);background:#fbf4ea;border-left:3px solid var(--accent);border-radius:0 7px 7px 0;padding:9px 13px">${nl(nt)}</div>`
+       :'<div class="empty" style="padding:14px">ยังไม่มีบันทึกของที่ประชุม</div>'}</div>`;
+ }
  T.gen+=`<div class="card"><h3>ข้อมูลทั่วไป</h3><dl class="kv" style="margin-top:14px">
   <dt>สถานะ</dt><dd><span class="b ${ST[p.status].c}">${ST[p.status].t}</span> &nbsp;<span class="dt ${l.c}"></span>${l.t}</dd>
   <dt>ผู้รับผิดชอบหลัก</dt><dd>${es(p.owner)}</dd>
@@ -5051,7 +5079,7 @@ function openP(i){
   ${p.team&&p.team.length?`<dt>คณะทำงาน</dt><dd style="font-weight:400">${es([].concat(p.team).join(', '))}</dd>`:''}
   ${(p.dept||deptOf(p.owner))?`<dt>ฝ่ายงาน</dt><dd style="font-weight:400">${es(p.dept||deptOf(p.owner))}</dd>`:''}
   ${deputyOfProject(p)?`<dt>ผ่านการพิจารณาของ</dt><dd style="font-weight:400">${es(DEPUTY_TITLE[deputyOfProject(p)]||'รองผู้อำนวยการฝ่าย')} (${es(deputyOfProject(p))})${p.deputyAt&&p.status!=='deputy'?` · เห็นชอบเมื่อ ${fd(p.deputyAt)}`:' · <b>ยังไม่ได้พิจารณา</b>'}</dd>`:''}
-  <dt>ตัวชี้วัด (SDA)</dt><dd>${ROLE==='sec'?`<select onchange="setKpi('${p.id}',this.value)" style="border:1px solid var(--line2);border-radius:7px;padding:5px 9px;background:#fff;font-weight:400">${Object.entries(KPIS).map(([k,v])=>`<option value="${k}" ${p.kpi===k?'selected':''}>${k==='NA'?'ยังไม่ระบุ':k+' — '+v.slice(0,34)}</option>`).join('')}</select>`:`<span class="kpi">${p.kpi==='NA'?'ยังไม่ระบุ':p.kpi}</span> ${es(KPIS[p.kpi||'NA'])}`}</dd>
+  <dt>ตัวชี้วัด (SDA)</dt><dd>${canKpi()?`<select onchange="setKpi('${p.id}',this.value)" style="border:1px solid var(--line2);border-radius:7px;padding:5px 9px;background:#fff;font-weight:400">${Object.entries(KPIS).map(([k,v])=>`<option value="${k}" ${p.kpi===k?'selected':''}>${k==='NA'?'ยังไม่ระบุ':k+' — '+v.slice(0,34)}</option>`).join('')}</select>`:`<span class="kpi">${p.kpi==='NA'?'ยังไม่ระบุ':p.kpi}</span> ${es(KPIS[p.kpi||'NA'])}`}</dd>
   <dt>กำหนดวันจัดโครงการ</dt><dd style="font-weight:400">${p.eventDate?es(p.eventDate):'<span style="color:var(--ink3)">ยังไม่ระบุ</span>'}</dd>
   ${(p.startDate||p.endDate)?`<dt>ระยะเวลาดำเนินการ</dt><dd style="font-weight:400">${p.startDate?fd(p.startDate):'—'} ถึง ${p.endDate?fd(p.endDate):'—'}</dd>`:''}
   <dt>จำนวนครั้งที่จัด</dt><dd style="font-weight:400">${p.times||1} ครั้ง · จัดแล้ว ${timesDone(p)} ครั้ง</dd>
@@ -5115,15 +5143,19 @@ function openP(i){
  if(canManage(p)&&['draft','revise','submitted'].includes(p.status))acts.push(`<button class="btn a" onclick="openNew('${p.id}')">${p.status==='draft'?'แก้ไขร่าง / ส่งเสนอโครงการ':'แก้ไขโครงการ'}</button>`);
  if(canManage(p)&&['running','closed'].includes(p.status))acts.push(`<button class="btn g" onclick="openNew('${p.id}')">แก้ไขรายละเอียดโครงการ</button>`);
  if(canManage(p)&&p.status==='closed')acts.push(`<button class="btn g" onclick="closeP('${p.id}')">แก้ไขผลสัมฤทธิ์</button>`);
- if(ROLE==='sec'&&['running','rejected'].includes(p.status))acts.push(`<button class="btn g" onclick="openRes('${p.id}')">แก้ไขครั้งที่ประชุม/มติ</button>`);
+ if(isAdm()&&['running','rejected'].includes(p.status))acts.push(`<button class="btn g" onclick="openRes('${p.id}')">แก้ไขครั้งที่ประชุม/มติ</button>`);
  if(canManage(p) && p.status==='running') {
   acts.push(`<button class="btn a" onclick="closeP('${p.id}')">✅ บันทึกผลสัมฤทธิ์และปิดโครงการ</button>`);
  }
  /* เลขานุการส่งอีเมลซ้ำได้เสมอ เผื่อรอบแรกไม่ถึงผู้รับ */
- if(ROLE==='sec'&&['running','closed'].includes(p.status))
+ if(isAdm()&&['running','closed'].includes(p.status))
   acts.push(`<button class="btn g" onclick="notifyAgain('${p.id}','approved',this)">📧 แจ้งผลอนุมัติให้หัวหน้าโครงการอีกครั้ง</button>`);
- if(ROLE==='sec'&&p.status==='deputy'&&p.deputy)
+ if(isAdm()&&p.status==='deputy'&&p.deputy){
   acts.push(`<button class="btn g" onclick="notifyAgain('${p.id}','deputy',this)">📧 แจ้งรองผู้อำนวยการฝ่ายอีกครั้ง</button>`);
+  acts.push(`<button class="btn g" onclick="mailPreview('${p.id}','deputy',this)">👁 ดูตัวอย่างอีเมลที่ส่งถึงรองผู้อำนวยการ</button>`);
+ }
+ if(isAdm()&&['running','closed'].includes(p.status))
+  acts.push(`<button class="btn g" onclick="mailPreview('${p.id}','approved',this)">👁 ดูตัวอย่างอีเมลแจ้งผลอนุมัติ</button>`);
  if(canManage(p))acts.push(`<button class="btn" style="background:var(--bad)" onclick="delP('${p.id}')">ลบโครงการ</button>`);
  if(acts.length)T.gen+=`<div class="card"><h3>ดำเนินการ</h3><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${acts.join('')}</div></div>`;
 
@@ -5166,6 +5198,53 @@ const NOTIFY_KIND={
  deputy  :{t:'รองผู้อำนวยการฝ่าย (ขอพิจารณาเห็นชอบ)',who:p=>p.deputy},
  submitted:{t:'เลขานุการ (มีโครงการเข้าใหม่)',who:()=>''}
 };
+/* เปิดหน้าต่างแสดงอีเมลฉบับที่จะส่ง — ขอจากเซิร์ฟเวอร์ จึงตรงกับของจริงเสมอ */
+async function mailPreview(id,type,btn){
+ const p=gid(id);if(!p)return;
+ if(!isConnected())return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง จึงดูตัวอย่างอีเมลไม่ได้');
+ const kind=NOTIFY_KIND[type]||NOTIFY_KIND.deputy;
+ const who=kind.who(p)||'';
+ const to=who?emailOf(who):'';
+ const old=btn?btn.textContent:'';
+ if(btn){btn.disabled=true;btn.textContent='กำลังเปิด…';}
+ try{
+  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({token:API_TOKEN,action:'notifyPreview',id:p.id,type:type,to:to})});
+  const j=await res.json();
+  if(j&&j.ok&&j.html){
+   const w=window.open('','_blank');
+   w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
+    <title>ตัวอย่างอีเมล ${es(p.code)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body{margin:0;background:#eceff4;font-family:'Sarabun',sans-serif;color:#1a1a1a}
+     .bar{background:#1b2a4a;color:#fff;padding:14px 20px}
+     .bar b{font-size:16px}
+     .meta{max-width:720px;margin:18px auto 0;background:#fff;border:1px solid #d8dde6;border-radius:10px;padding:14px 18px;font-size:14px;line-height:1.9}
+     .meta span{display:inline-block;min-width:74px;color:#5a6577}
+     .meta .v{color:#000;font-weight:600}
+     .warn{max-width:720px;margin:12px auto 0;background:#fdfbf3;border:1px solid #8a6d1f;border-radius:10px;padding:11px 18px;font-size:13.5px;color:#000}
+     .mail{max-width:720px;margin:14px auto 40px;background:#fff;border:1px solid #d8dde6;border-radius:10px;overflow:hidden}
+     @media print{body{background:#fff}.bar,.warn{display:none}.meta,.mail{border:none;margin:0 auto}}
+    </style></head><body>
+    <div class="bar"><b>ตัวอย่างอีเมลที่ระบบจะส่ง</b> — ยังไม่ได้ส่งออกไป</div>
+    <div class="meta">
+     <div><span>ถึง</span><span class="v">${es(j.to||'(ยังไม่ได้ตั้งอีเมลของผู้รับ)')}</span></div>
+     <div><span>ผู้รับ</span><span class="v">${es(who||'-')}</span></div>
+     <div><span>เรื่อง</span><span class="v">${es(j.subject||'')}</span></div>
+    </div>
+    ${j.to?'':'<div class="warn">ยังไม่ได้ตั้งค่าอีเมลของผู้รับ จึงส่งจริงไม่ได้ — ตั้งค่าได้ที่เมนู ตั้งค่าระบบ → ทะเบียนบุคลากร</div>'}
+    <div class="mail">${j.html}</div>
+    <\/body><\/html>`);
+   w.document.close();
+   logLocal('ดูตัวอย่างอีเมล',p.code,kind.t);
+  }else if(j&&j.ok&&!j.html){
+   toast('ฐานข้อมูลกลางยังเป็น Code.gs รุ่นเก่า — Deploy รุ่นใหม่ก่อนจึงจะดูตัวอย่างอีเมลได้');
+  }else{
+   toast('❌ '+((j&&j.error)||'เปิดตัวอย่างอีเมลไม่ได้'));
+  }
+ }catch(e){ toast('❌ ติดต่อฐานข้อมูลกลางไม่ได้'); }
+ if(btn){btn.disabled=false;btn.textContent=old;}
+}
 async function notifyAgain(id,type,btn){
  const p=gid(id);if(!p)return;
  if(!isConnected())return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง จึงส่งอีเมลไม่ได้');
@@ -5189,7 +5268,11 @@ async function notifyAgain(id,type,btn){
  }catch(e){ toast('❌ ติดต่อฐานข้อมูลกลางไม่ได้ — ตรวจการเชื่อมต่อแล้วลองใหม่'); }
  if(btn){btn.disabled=false;btn.textContent=old;}
 }
-function setKpi(i,k){const p=gid(i);const o=p.kpi;p.kpi=k;hist(p,'ปรับตัวชี้วัด (SDA)',`${o==='NA'?'ยังไม่ระบุ':o} → ${k==='NA'?'ยังไม่ระบุ':k}`);log('ปรับตัวชี้วัด (SDA)',p.code,k);save();paint();toast('บันทึกตัวชี้วัด (SDA) แล้ว')}
+function setKpi(i,k){
+ if(!canKpi())return toast('การกำหนดตัวชี้วัด (SDA) เป็นสิทธิ์ของผู้ดูแลระบบ');
+ const p=gid(i);const o=p.kpi;p.kpi=k;
+ hist(p,'ปรับตัวชี้วัด (SDA)',`${o==='NA'?'ยังไม่ระบุ':o} → ${k==='NA'?'ยังไม่ระบุ':k}`);
+ log('ปรับตัวชี้วัด (SDA)',p.code,k);save();paint();toast('บันทึกตัวชี้วัด (SDA) แล้ว')}
 function hist(p,h,m){p.history=p.history||[];p.history.push({ts:new Date().toISOString(),by:USER,h,m})}
 
 /* ======================================================================
@@ -5265,46 +5348,43 @@ function gtPaint(){const b=$('gtBox');if(b){gtFix();b.innerHTML=gtTable(GT,true)
 /* ---------- งบประมาณรายรับ–รายจ่ายรายหมวด ---------- */
 const BCAT_NAME={comp:'หมวดค่าตอบแทนคณะกรรมการ/ผู้ดำเนินโครงการ',oper:'หมวดค่าใช้สอย',mat:'หมวดค่าวัสดุ',
  util:'หมวดค่าสาธารณูปโภค (5%)',sub:'หมวดเงินอุดหนุนพัฒนาวิชาการศูนย์ฯ (10%)',res:'เงินสำรองทั่วไป (5%)',cap:'หมวดงบลงทุน (ถ้ามี)'};
-/* ทุกหมวดที่ระบบรู้จัก — ใช้กับการเก็บข้อมูล ไม่ใช่การแสดงผล */
+/* ทุกหมวดที่ระบบเคยรู้จัก — ใช้กับข้อมูลเดิมเท่านั้น */
 const BKEYS_ALL=['comp','oper','mat','util','sub','res','cap'];
-/* หมวดที่เบิกได้จริงของโครงการที่ไม่ใช่บริการวิชาการ */
-const BKEYS_NONSVC=['oper','mat'];
-/* โครงการนี้เป็นบริการวิชาการหรือไม่ — เก็บไว้ที่ตัวงบเอง โครงการเดิมที่ยังไม่ระบุ ถือเป็นบริการวิชาการ */
-const bIsSvc=b=>!(b&&b.svc===false);
-const bKeys=b=>bIsSvc(b)?BKEYS_ALL:BKEYS_NONSVC;
-/* คู่ [รหัสหมวด, ชื่อหมวดพร้อมเลขลำดับ] ของงบก้อนนี้ — เลขไล่ใหม่ตามหมวดที่เหลือจริง */
-const bCats=b=>bKeys(b).map((k,i)=>[k,(i+1)+'. '+BCAT_NAME[k]]);
-/* รายการเดิมไว้ให้โค้ดส่วนที่อ้างทุกหมวดใช้ต่อได้ */
+/* หมวดรายจ่ายที่เบิกได้จริง — เหลือเพียงสองหมวดนี้ */
+const BKEYS_USE=['oper','mat'];
+/* หมวดที่ยกเลิกแล้ว แต่โครงการเดิมอาจยังมีตัวเลขค้างอยู่ */
+const BKEYS_OLD=BKEYS_ALL.filter(k=>BKEYS_USE.indexOf(k)<0);
+const bNumSafe=v=>parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''))||0;
+/* หมวดที่ยกเลิกแล้วและยังมีเงินค้างอยู่ในโครงการนี้ */
+const bLegacy=b=>{const cs=(b&&b.cats)||{};
+ return BKEYS_OLD.filter(k=>Array.isArray(cs[k])&&cs[k].some(r=>bNumSafe(r&&r.amount)>0));};
+/* หมวดที่ต้องแสดงของงบก้อนนี้ = สองหมวดที่ใช้จริง + หมวดเดิมที่ยังมีเงินค้าง (กันยอดหาย) */
+const bKeys=b=>BKEYS_USE.concat(bLegacy(b));
+const bCats=b=>{const use=BKEYS_USE.map((k,i)=>[k,(i+1)+'. '+BCAT_NAME[k]]);
+ return use.concat(bLegacy(b).map(k=>[k,BCAT_NAME[k]+'  (หมวดที่ยกเลิกแล้ว)']));};
 const BCATS=BKEYS_ALL.map((k,i)=>[k,(i+1)+'. '+BCAT_NAME[k]]);
+const bIsSvc=()=>false;
 const BAUTO={util:0.05,sub:0.10,res:0.05};
 const BAUTO_LB={util:'ค่าสาธารณูปโภค 5%',sub:'เงินอุดหนุนพัฒนาวิชาการศูนย์ฯ 10%',res:'เงินสำรองทั่วไป 5%'};
-const BNOTE='1. ขออนุมัติถัวจ่ายภายในหมวดค่าตอบแทน ค่าใช้สอย ค่าวัสดุ และเงินสำรองทั่วไป\n2. หากเสร็จสิ้นโครงการแล้ว มีรายรับเหนือรายจ่าย จะนำส่งเป็นเงินรายได้ของส่วนงานภายใน 30 วัน หลังจากสิ้นสุดโครงการ';
-const BNOTE_NONSVC='1. ขออนุมัติถัวจ่ายภายในหมวดค่าใช้สอย และค่าวัสดุ\n2. หากเสร็จสิ้นโครงการแล้ว มีรายรับเหนือรายจ่าย จะนำส่งเป็นเงินรายได้ของส่วนงานภายใน 30 วัน หลังจากสิ้นสุดโครงการ';
+/* หมายเหตุมีข้อเดียว — ไม่มีรายรับเหนือรายจ่ายให้นำส่ง เพราะใช้วิธียืมเงินรองจ่ายแล้วคืนส่วนที่เหลือ */
+const BNOTE='ขออนุมัติถัวจ่ายภายในหมวดค่าใช้สอย และค่าวัสดุ';
+const BNOTE_OLD1='1. ขออนุมัติถัวจ่ายภายในหมวดค่าตอบแทน ค่าใช้สอย ค่าวัสดุ และเงินสำรองทั่วไป\n2. หากเสร็จสิ้นโครงการแล้ว มีรายรับเหนือรายจ่าย จะนำส่งเป็นเงินรายได้ของส่วนงานภายใน 30 วัน หลังจากสิ้นสุดโครงการ';
+const BNOTE_OLD2='1. ขออนุมัติถัวจ่ายภายในหมวดค่าใช้สอย และค่าวัสดุ\n2. หากเสร็จสิ้นโครงการแล้ว มีรายรับเหนือรายจ่าย จะนำส่งเป็นเงินรายได้ของส่วนงานภายใน 30 วัน หลังจากสิ้นสุดโครงการ';
 let B=null;
 const bNum=v=>parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''))||0;
-function bDefault(){const c={};BCATS.forEach(x=>{c[x[0]]=[{label:BAUTO_LB[x[0]]||'',amount:0}]});return {rev:[{label:'',amount:0}],cats:c,auto:true,note:BNOTE};}
+function bDefault(){const c={};BKEYS_USE.forEach(k=>{c[k]=[{label:'',amount:0}]});return {rev:[{label:'',amount:0}],cats:c,auto:false,note:BNOTE};}
 function bInit(p){
  B=(p&&p.budget)?JSON.parse(JSON.stringify(p.budget)):bDefault();
  B.rev=(Array.isArray(B.rev)&&B.rev.length)?B.rev:[{label:'',amount:0}];
  B.cats=B.cats||{};
- BCATS.forEach(x=>{const k=x[0];if(!Array.isArray(B.cats[k])||!B.cats[k].length)B.cats[k]=[{label:BAUTO_LB[k]||'',amount:0}];});
- if(B.auto===undefined)B.auto=true;
- if(B.note==null)B.note=BNOTE;
+ BKEYS_USE.forEach(k=>{if(!Array.isArray(B.cats[k])||!B.cats[k].length)B.cats[k]=[{label:'',amount:0}];});
+ B.auto=false;                                   /* ไม่มีการหักอัตโนมัติอีกแล้ว */
+ /* หมายเหตุรุ่นเก่า ให้เปลี่ยนเป็นข้อความใหม่ข้อเดียวโดยอัตโนมัติ */
+ const nt=String(B.note==null?'':B.note).trim();
+ if(!nt||nt===BNOTE_OLD1||nt===BNOTE_OLD2)B.note=BNOTE;
 }
-function bApplyAuto(){
- const rev=B.rev.reduce((t,r)=>t+bNum(r.amount),0);
- /* โครงการที่ไม่ใช่บริการวิชาการ ไม่มีการหัก 5/10/5 จึงต้องล้างค่าที่อาจค้างอยู่ให้เป็นศูนย์ */
- if(!bIsSvc(B)){
-  Object.keys(BAUTO).forEach(k=>{if(Array.isArray(B.cats[k]))B.cats[k].forEach(r=>{r.amount=0});});
-  return rev;
- }
- if(B.auto)Object.keys(BAUTO).forEach(k=>{
-  if(!B.cats[k]||!B.cats[k].length)B.cats[k]=[{label:BAUTO_LB[k],amount:0}];
-  B.cats[k][0].amount=Math.round(rev*BAUTO[k]*100)/100;
-  if(!String(B.cats[k][0].label||'').trim())B.cats[k][0].label=BAUTO_LB[k];
- });
- return rev;
-}
+/* เดิมเคยหักค่าสาธารณูปโภค 5% เงินอุดหนุน 10% เงินสำรอง 5% ให้อัตโนมัติ — ยกเลิกทั้งหมดแล้ว */
+function bApplyAuto(){ return B.rev.reduce((t,r)=>t+bNum(r.amount),0); }
 function bTotals(){const rev=bApplyAuto();let exp=0;const sub={};
  BKEYS_ALL.forEach(k=>{sub[k]=0});
  bKeys(B).forEach(k=>{const t=(B.cats[k]||[]).reduce((a,r)=>a+bNum(r.amount),0);sub[k]=t;exp+=t;});
@@ -5312,19 +5392,7 @@ function bTotals(){const rev=bApplyAuto();let exp=0;const sub={};
 function bSet(sec,i,f,v){const a=(sec==='rev')?B.rev:B.cats[sec];if(!a||!a[i])return;a[i][f]=(f==='amount')?bNum(v):v;}
 function bAdd(sec){const a=(sec==='rev')?B.rev:B.cats[sec];a.push({label:'',amount:0});bPaint();}
 function bDel(sec,i){const a=(sec==='rev')?B.rev:B.cats[sec];if(a.length<=1)a[0]={label:(sec!=='rev'&&BAUTO_LB[sec])||'',amount:0};else a.splice(i,1);bPaint();}
-function bAutoTgl(on){B.auto=!!on;bPaint();}
-/* เลือกประเภทโครงการแล้ว ให้ตารางงบปรับหมวดทันที และสลับข้อความหมายเหตุให้ตรงกัน */
-function bSvcSet(isSvc){
- if(!B)return;
- const was=bIsSvc(B);
- B.svc=!!isSvc;
- if(was!==!!isSvc){
-  const cur=String(B.note||'').trim();
-  if(!cur||cur===BNOTE||cur===BNOTE_NONSVC)B.note=isSvc?BNOTE:BNOTE_NONSVC;
-  if(!isSvc)B.auto=false;
- }
- bPaint();
-}
+function bAutoTgl(on){B.auto=false;bPaint();}
 function bNoteSet(v){B.note=v;}
 /* "มีข้อมูลงบประมาณจริงหรือยัง" — หมวดที่ระบบเติมชื่อให้อัตโนมัติ (4-6) ต้องมีจำนวนเงินจึงจะนับ
    ไม่เช่นนั้นโครงการเดิมที่เจ้าของไม่ได้แตะตารางนี้เลย จะถูกบันทึกตารางเปล่าติดไปด้วย */
@@ -5343,7 +5411,7 @@ function bClean(){
  const keep=a=>(a||[]).filter(r=>String(r.label||'').trim()||bNum(r.amount)).map(r=>({label:String(r.label||'').trim(),amount:bNum(r.amount)}));
  /* หมวดที่เบิกไม่ได้ ต้องไม่ถูกบันทึกติดไปด้วย ยอดรวมจึงถูกต้องเสมอ */
  const c={};bKeys(B).forEach(k=>{c[k]=keep(B.cats[k])});
- return {rev:keep(B.rev),cats:c,auto:bIsSvc(B)?!!B.auto:false,note:String(B.note||''),svc:bIsSvc(B)};
+ return {rev:keep(B.rev),cats:c,auto:false,note:String(B.note||'')};
 }
 /* อัปเดตเฉพาะยอดรวม (ไม่ re-render ทั้งตาราง เพื่อไม่ให้เคอร์เซอร์หลุดระหว่างพิมพ์) */
 function bSync(){
@@ -5379,7 +5447,7 @@ function bTable(bd,ed){
  h+=`<tr class="s"><td>รวมประมาณการรายรับ</td><td class="r"><span id="bTotRev">${mn(rev)}</span></td>${ed?'<td></td>':''}</tr>`;
  h+=`<tr class="h"><td colspan="${cols}">ประมาณการรายจ่าย</td></tr>`;
  CATS.forEach(x=>{
-  const k=x[0],isAuto=(BAUTO[k]!==undefined)&&!!bd.auto&&bIsSvc(bd);
+  const k=x[0],isAuto=false;
   const rows=cats[k]||[];
   if(!ed&&!rows.length)return;
   h+=`<tr class="c"><td colspan="${cols}">${x[1]}</td></tr>`;
@@ -5390,10 +5458,11 @@ function bTable(bd,ed){
  h+=`<tr class="t"><td>รวมประมาณการรายจ่ายทั้งสิ้น</td><td class="r"><span id="bTotExp">${mn(exp)}</span></td>${ed?'<td></td>':''}</tr>`;
  h+=`<tr class="s"><td>รายรับเหนือรายจ่าย (รายรับ − รายจ่าย)</td><td class="r"><span id="bTotNet">${mn(rev-exp)}</span></td>${ed?'<td></td>':''}</tr>`;
  h+='</tbody></table></div>';
- if(ed&&bIsSvc(bd))h+=`<label style="display:flex;gap:9px;align-items:flex-start;margin-top:11px;font-size:13px;cursor:pointer">
-  <input type="checkbox" ${bd.auto?'checked':''} onchange="bAutoTgl(this.checked)" style="margin-top:4px">
-  <span>คำนวณหมวด 4–6 ให้อัตโนมัติจากยอดรายรับ (สาธารณูปโภค 5% · เงินอุดหนุน 10% · เงินสำรองทั่วไป 5%)<br><span style="font-size:12.5px;color:var(--ink2)">ถ้าโครงการนี้ไม่ต้องหักตามอัตรานี้ ให้เอาเครื่องหมายถูกออก แล้วกรอกเองได้</span></span></label>`;
- if(ed&&!bIsSvc(bd))h+=`<div class="note i" style="margin-top:11px;font-size:13px">โครงการที่ไม่ใช่บริการวิชาการ เบิกได้เฉพาะ <b>ค่าใช้สอย</b> และ <b>ค่าวัสดุ</b><br>ไม่มีค่าตอบแทนคณะกรรมการ และไม่หักค่าสาธารณูปโภค 5% · เงินอุดหนุนพัฒนาวิชาการ 10% · เงินสำรองทั่วไป 5%</div>`;
+ if(ed){
+  const lg=bLegacy(bd);
+  h+=`<div class="note i" style="margin-top:11px;font-size:13px">รายจ่ายมี 2 หมวดเท่านั้น คือ <b>ค่าใช้สอย</b> และ <b>ค่าวัสดุ</b> — ไม่มีค่าตอบแทนคณะกรรมการ ค่าสาธารณูปโภค เงินสำรองทั่วไป และงบลงทุน</div>`;
+  if(lg.length)h+=`<div class="note" style="margin-top:9px;font-size:13px"><b>โครงการนี้มีตัวเลขค้างในหมวดที่ยกเลิกแล้ว</b> (${lg.map(k=>es(BCAT_NAME[k])).join(' · ')})<br>ระบบยังแสดงไว้เพื่อไม่ให้ยอดเงินหาย กรุณาย้ายตัวเลขไปหมวดค่าใช้สอยหรือค่าวัสดุ แล้วลบรายการเดิมออก</div>`;
+ }
  return h;
 }
 let B_LOCK=false;
@@ -5444,19 +5513,12 @@ function openNew(id){
   <div class="f"><label>ชื่อโครงการ <i>*</i></label><input id="fn" value="${V('name')}" placeholder="เช่น โครงการอบรมจริยธรรมการใช้สัตว์ทดลอง"></div>
   <div class="gr g2">
    <div class="f"><label>ลักษณะโครงการ</label><select id="fptype">${['','โครงการใหม่','โครงการต่อเนื่อง'].map(x=>`<option value="${x}" ${(p&&p.projType||'')===x?'selected':''}>${x||'— ยังไม่ระบุ —'}</option>`).join('')}</select></div>
-   <div class="f"><label>ประเภทโครงการ <i>*</i></label>
-    <select id="fsvc" onchange="fsvcChanged()">
-     <option value="" ${(p&&p.svc!=null)?'':'selected'}>— เลือกประเภท —</option>
-     <option value="1" ${(p&&p.svc===true)?'selected':''}>บริการวิชาการ</option>
-     <option value="0" ${(p&&p.svc===false)?'selected':''}>ไม่ใช่บริการวิชาการ</option>
-    </select>
-    <div class="hint" id="fsvcHint"></div></div>
    <div class="f"><label>แหล่งงบประมาณ</label><input id="ffund" value="${V('fundSource')}" placeholder="เช่น เงินรายได้ศูนย์สัตว์ทดลอง"></div>
   </div>
   <div class="f"><label>ฝ่ายงาน <i>*</i></label>
    <select id="fdept" onchange="fdeptHint()">${['',...DEPTS].map(x=>`<option value="${x}" ${((p&&p.dept)||deptOf((p&&p.owner)||USER))===x?'selected':''}>${x||'— เลือกฝ่ายงาน —'}</option>`).join('')}</select>
    <div class="hint" id="fdeptHint"></div></div>
-  ${(ROLE==='sec'&&p)?`<div class="f"><label>รหัสโครงการ <span style="font-weight:400;color:var(--ink3)">(แก้ไขได้เฉพาะเลขานุการ — ใช้แก้กรณีเลขที่ซ้ำ/ผิดพลาด)</span></label><input id="fcode" value="${es(p.code)}" style="font-weight:600;color:var(--accent2)"></div>`:''}
+  ${(isAdm()&&p)?`<div class="f"><label>รหัสโครงการ <span style="font-weight:400;color:var(--ink3)">(แก้ไขได้เฉพาะเลขานุการ — ใช้แก้กรณีเลขที่ซ้ำ/ผิดพลาด)</span></label><input id="fcode" value="${es(p.code)}" style="font-weight:600;color:var(--accent2)"></div>`:''}
   <div class="f"><label>หลักการและเหตุผล</label><textarea id="frat" rows="5" style="min-height:120px">${V('rationale')}</textarea></div>
   <div class="f"><label>วัตถุประสงค์ <i>*</i></label><textarea id="fob" rows="5" style="min-height:120px">${V('objective')}</textarea></div>
   <div class="f"><label>วิธีดำเนินการ</label><textarea id="fmeth" rows="5" style="min-height:120px">${V('method')}</textarea></div>
@@ -5478,7 +5540,7 @@ function openNew(id){
   <div class="f"><label>สถานที่จัดโครงการ</label><input id="floc" value="${V('location')}" placeholder="เช่น ห้องประชุมศูนย์สัตว์ทดลอง"></div>
   <div class="gr g2">
    <div class="f"><label>งบประมาณ (บาท) <i>*</i></label><input type="number" id="fb" min="0" step="100" value="${p?p.budgetRequested:''}" placeholder="เช่น 300000 (ใส่ 0 ได้ถ้าไม่มีค่าใช้จ่าย)" style="text-align:right;font-weight:600" ${locked?'disabled':''}><div class="hint" id="fbHint">ถ้ากรอกตารางงบประมาณรายหมวดด้านล่าง ระบบจะคำนวณยอดนี้ให้อัตโนมัติ</div></div>
-   <div class="f"><label>จำนวนครั้งที่จัด <i>*</i></label><input type="number" id="ftimes" min="1" step="1" value="${p&&p.times?p.times:'1'}" style="text-align:right" ${locked?'disabled':''}><div class="hint">จัดครั้งเดียว เช่น งานปีใหม่ ใส่ 1</div></div>
+   <div class="f"><label>จำนวนครั้งที่จัด <i>*</i></label><input type="number" id="ftimes" min="1" step="1" value="${p&&p.times?p.times:'1'}" style="text-align:right"><div class="hint">จัดครั้งเดียว เช่น งานปีใหม่ ใส่ 1${locked?' · <b>แก้ไขได้แม้อนุมัติแล้ว</b> เพราะจำนวนครั้งเปลี่ยนแปลงได้ระหว่างปี':''}</div></div>
   </div>
   ${locked?'<div class="note i">งบประมาณและจำนวนครั้งถูกล็อกตามมติที่ประชุมแล้ว แก้ไขได้เฉพาะรายละเอียดอื่น ๆ — หากต้องเปลี่ยนงบ/จำนวนครั้ง ต้องเสนอที่ประชุมพิจารณาใหม่</div>':''}
   <div class="f"><label>ประโยชน์ที่คาดว่าจะได้รับ</label><textarea id="fben" rows="5" style="min-height:120px">${V('benefit')}</textarea></div>
@@ -5492,8 +5554,7 @@ function openNew(id){
  $('mdB').insertAdjacentHTML('beforeend',ofHtml(p));
  B_LOCK=locked;
  gtInit(p);bInit(p);
- if(p&&p.svc!=null)B.svc=!!p.svc;
- gtPaint();bPaint();fsvcChanged();fdeptHint();
+ gtPaint();bPaint();fdeptHint();
  if($('bNote'))$('bNote').value=B.note||'';
  renderTeamChips();
  const saveLabel=(!p||p.status==='draft')?'💾 บันทึกร่าง':'💾 บันทึกการแก้ไข';
@@ -5519,16 +5580,6 @@ function addTeamMember(){
 }
 function rmTeamMember(i){TEAM_SEL.splice(i,1);renderTeamChips();}
 function toggleKpiHelp(btn){const h=$('kpiHelp');if(!h)return;const on=h.style.display==='none';h.style.display=on?'block':'none';if(btn)btn.textContent=on?'ซ่อนรายละเอียด SDA ▴':'ดูรายละเอียด SDA ทั้งหมด ▾';}
-/* ประเภทโครงการเป็นตัวกำหนดว่าเบิกหมวดใดได้บ้าง */
-function fsvcChanged(){
- const e=$('fsvc'),h=$('fsvcHint');if(!e)return;
- if(h)h.innerHTML=e.value===''
-  ?'ต้องเลือกก่อน ระบบจึงจะรู้ว่าตารางงบประมาณมีหมวดใดบ้าง'
-  :(e.value==='1'
-    ?'เบิกได้ครบทุกหมวด และหักค่าสาธารณูปโภค 5% · เงินอุดหนุนพัฒนาวิชาการ 10% · เงินสำรองทั่วไป 5%'
-    :'เบิกได้เฉพาะ <b>ค่าใช้สอย</b> และ <b>ค่าวัสดุ</b> · ไม่มีค่าตอบแทนคณะกรรมการ และไม่หัก 5/10/5%');
- if(e.value!=='')bSvcSet(e.value==='1');
-}
 /* บอกให้ผู้เสนอรู้ล่วงหน้าว่าโครงการจะไปถึงรองผู้อำนวยการท่านใด */
 function fdeptHint(){
  const e=$('fdept'),h=$('fdeptHint');if(!e||!h)return;
@@ -5542,7 +5593,7 @@ function saveP(id,submit){
  const locked=!!(existing&&['running','closed'].includes(existing.status));
  if(locked)submit=null; // โครงการที่อนุมัติ/ปิดแล้ว ไม่มีแนวคิด "ส่ง" มีแค่บันทึกแก้ไข
  let newCode=null;
- if(ROLE==='sec'&&existing&&$('fcode')){
+ if(isAdm()&&existing&&$('fcode')){
   newCode=g('fcode');
   if(!newCode)return toast('รหัสโครงการห้ามว่าง');
   if(newCode!==existing.code&&DB.projects.some(x=>x.id!==existing.id&&x.code===newCode))
@@ -5569,17 +5620,21 @@ function saveP(id,submit){
   startDate:gs('fsd'),endDate:gs('fed'),
   gantt:gtClean(),budget:bClean()};
  /* ฝ่ายงานของโครงการ — ใช้เลือกว่าต้องผ่านรองผู้อำนวยการท่านใด */
- const svcSel=gs('fsvc');
- if(svcSel!=='')data.svc=(svcSel==='1');
  const fdept=gs('fdept')||deptOf(data.owner);
  if(fdept){data.dept=fdept;data.deputy=deputyFor(fdept);}
+ if(locked&&times>=1&&existing&&+existing.times!==times){
+  data.times=times;
+  hist(existing,'แก้ไขจำนวนครั้งที่จัด',(existing.times||'-')+' → '+times+' ครั้ง');
+  log('แก้ไขจำนวนครั้งที่จัด',existing.code,(existing.times||'-')+' → '+times+' ครั้ง');
+ }
  if(!locked){
   Object.assign(data,{budgetRequested:bud,times,kpi:$('fk').value});
   if(submit){
    if(!data.dept)return toast('กรุณาเลือกฝ่ายงานของโครงการก่อน เพื่อให้ระบบรู้ว่าต้องเสนอรองผู้อำนวยการท่านใด');
-   if(data.svc==null&&(!existing||existing.svc==null))return toast('กรุณาเลือกประเภทโครงการก่อน (บริการวิชาการ หรือ ไม่ใช่บริการวิชาการ) เพราะเบิกงบได้คนละหมวดกัน');
    /* แทรกขั้นรองผู้อำนวยการฝ่ายก่อนเสนอคณะกรรมการบริหาร */
    data.status='deputy';
+   data.submittedAt=new Date().toISOString();   /* เวลาที่ยื่นคำขอผ่านระบบ */
+   data.submittedBy=USER;
   }
  }
  let savedId=id;
@@ -5596,6 +5651,7 @@ function saveP(id,submit){
   data.budgetRequested=bud;data.times=times;data.kpi=$('fk').value;
   /* โครงการใหม่ที่กดส่ง ต้องเข้าคิวรองผู้อำนวยการฝ่ายก่อน ไม่ใช่เข้าวาระบอร์ดทันที */
   data.status=submit?'deputy':'draft';
+  if(submit){data.submittedAt=new Date().toISOString();data.submittedBy=USER;}
   const p=Object.assign({id:'x'+Date.now(),code:submit?code():DRAFT_CODE,fy:FY,budgetApproved:null,reports:[],history:[]},data);
   hist(p,submit?'เสนอโครงการเข้าระบบ':'บันทึกร่างโครงการ',submit?`งบที่ขอ ${mn(bud)} บาท · จัด ${times} ครั้ง`:'');
   DB.projects.push(p);log(submit?'เสนอโครงการ':'บันทึกร่าง',p.code,p.name);
@@ -5609,15 +5665,18 @@ function saveP(id,submit){
 function ensurePersons(){if(!DB.persons||!DB.persons.length)DB.persons=STAFF.slice()}
 function normalizeDB(){
  DB.projects=DB.projects||[];DB.meetings=DB.meetings||[];DB.audit=DB.audit||[];
- DB.seq=DB.seq||{};DB.intake=DB.intake||{};DB.roles=DB.roles||{};DB.meetDates=DB.meetDates||{};DB.emails=DB.emails||{...EMAILS};DB.pw=DB.pw||{};DB.depts=DB.depts||{};
+ DB.seq=DB.seq||{};DB.intake=DB.intake||{};DB.roles=DB.roles||{};
+ /* ย้ายสิทธิ์เดิมครั้งเดียว — "เลขานุการ" รุ่นก่อนทำได้ทุกอย่าง จึงต้องกลายเป็นผู้ดูแลระบบ
+    ไม่อย่างนั้นผู้ใช้เดิมจะเข้าเมนูหลังบ้านไม่ได้ทันทีที่เปลี่ยนไฟล์ */
+ if(!DB.rolesV2){Object.keys(DB.roles).forEach(n=>{if(DB.roles[n]==='sec')DB.roles[n]='admin';});DB.rolesV2=1;}DB.meetDates=DB.meetDates||{};DB.emails=DB.emails||{...EMAILS};DB.pw=DB.pw||{};DB.depts=DB.depts||{};
  DB.years=(DB.years&&DB.years.length)?DB.years:[2569,2570,2571];
  if(DB.fy)FY=+DB.fy; else DB.fy=FY;
  if(!DB.persons||!DB.persons.length)DB.persons=STAFF.slice();
  if(!DB.kpis||!Object.keys(DB.kpis).length)DB.kpis={...KPIS};
  KPIS=DB.kpis;
  if(DB.roles[STAFF[0]]===undefined)DB.roles[STAFF[0]]='exec';
- if(DB.roles[STAFF[4]]===undefined)DB.roles[STAFF[4]]='sec';
- if(DB.roles[STAFF[15]]===undefined)DB.roles[STAFF[15]]='sec';
+ if(DB.roles[STAFF[4]]===undefined)DB.roles[STAFF[4]]='admin';
+ if(DB.roles[STAFF[15]]===undefined)DB.roles[STAFF[15]]='admin';
 }
 function fillPeople(){
  /* no-op: login is via email/password gate now */
@@ -5819,7 +5878,7 @@ function importKpis(input){
 }
 
 function openRes(id){
- if(ROLE!=='sec')return toast('การบันทึกมติเป็นหน้าที่ของเลขานุการ');
+ if(!isAdm())return toast('การบันทึกมติเป็นหน้าที่ของเลขานุการ');
  const p=gid(id);
  const already=['running','rejected'].includes(p.status);
  $('mdT').textContent=(already?'แก้ไขมติที่ประชุม · ':'บันทึกมติที่ประชุม · ')+p.code;
@@ -6092,6 +6151,24 @@ function planDate(p){
  if(p.eventDate&&String(p.eventDate).trim())a.push(String(p.eventDate).trim());
  return a.join('  ·  ');
 }
+/* เวลาที่ยื่นคำขอผ่านระบบ — โครงการเดิมที่ยังไม่มีค่านี้ ให้ย้อนหาจากประวัติโครงการ */
+function submitInfo(p){
+ if(!p)return null;
+ if(p.submittedAt)return {at:p.submittedAt,by:p.submittedBy||p.owner||''};
+ const h=(p.history||[]).filter(x=>x&&/เสนอโครงการ|ส่งเสนอโครงการ/.test(String(x.h||'')));
+ if(h.length){const x=h[0];return {at:x.ts,by:x.by||p.owner||''};}
+ return null;
+}
+/* วัน-เวลาแบบเอกสารราชการเต็มรูป เช่น วันพุธที่ 25 พฤศจิกายน 2569 เวลา 06.05 น. */
+const TH_DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+              'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function fdtTh(i){
+ if(!i)return '';
+ const d=new Date(i);if(isNaN(d.getTime()))return '';
+ return 'วัน'+TH_DAY[d.getDay()]+'ที่ '+d.getDate()+' '+TH_MON[d.getMonth()]+' '+(d.getFullYear()+543)
+  +' เวลา '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')+' น.';
+}
 function mnotes(p){return (p&&Array.isArray(p.mnotes))?p.mnotes:[];}
 function mnoteLast(p){const a=mnotes(p).filter(x=>x&&String(x.text||'').trim());return a.length?a[a.length-1]:null;}
 function mnoteText(p){const x=mnoteLast(p);return x?String(x.text||'').trim():'';}
@@ -6106,6 +6183,54 @@ function tsDay(t){const d=new Date(t);
 /* วันที่ที่บันทึกข้อความไว้ (= วันประชุมที่นำเสนอ) ของโครงการนั้น */
 function mnoteDate(p){const x=mnoteLast(p);return (x&&x.at)?fd(tsDay(x.at)):'';}
 /* วันประชุมล่าสุดของชุดโครงการที่กำลังแสดง — ใช้เขียนกำกับไว้ที่หัวคอลัมน์ */
+/* แก้ไขข้อความที่บันทึกไว้ตอนประชุม — เฉพาะเลขานุการ */
+function mnoteEdit(id){
+ const p=gid(id);if(!p)return;
+ if(!canMeetNote())return toast('เฉพาะเลขานุการผู้นำเสนอหรือผู้ดูแลระบบเท่านั้นที่แก้ไขบันทึกการประชุมได้');
+ const x=mnoteLast(p);
+ const cur=x?String(x.text||''):'';
+ $('mdT').textContent='รายงาน/เปลี่ยนแปลง · '+p.code;
+ $('mdB').innerHTML=`<div class="sb" style="margin-bottom:10px">ข้อความที่บันทึกไว้ตอนนำเสนอในที่ประชุม${x&&x.at?' เมื่อ '+fd(tsDay(x.at)):''}${x&&x.by?' โดย '+es(x.by):''}</div>
+  <div class="f"><label>เรื่องที่นำเสนอ / การเปลี่ยนแปลง</label>
+   <textarea id="mnTx" rows="5" style="min-height:120px" placeholder="พิมพ์เรื่องที่นำเสนอต่อที่ประชุม หรือการเปลี่ยนแปลงของโครงการนี้">${es(cur)}</textarea>
+   <div class="hint">ลบข้อความให้ว่างแล้วกดบันทึก = ลบบันทึกนี้ทิ้ง</div></div>
+  <div class="f"><label>วันที่ประชุม</label>
+   <input type="date" id="mnDt" value="${x&&x.at?tsDay(x.at):tsDay(new Date().toISOString())}">
+   <div class="hint">วันที่นี้คือวันที่ขึ้นกำกับหัวคอลัมน์ รายงาน/เปลี่ยนแปลง</div></div>`;
+ $('mdF').innerHTML=`<button class="btn g" onclick="closeMD()">ยกเลิก</button>`
+  +(x?`<button class="btn" style="background:var(--bad)" onclick="mnoteDel('${p.id}')">ลบบันทึกนี้</button>`:'')
+  +`<button class="btn a" onclick="mnoteSave('${p.id}')">บันทึก</button>`;
+ $('md').classList.add('on');
+}
+function mnoteSave(id){
+ const p=gid(id);if(!p)return;
+ const t=String(($('mnTx')&&$('mnTx').value)||'').trim();
+ const d=String(($('mnDt')&&$('mnDt').value)||'').trim();
+ p.mnotes=Array.isArray(p.mnotes)?p.mnotes:[];
+ const i=p.mnotes.map((x,j)=>[x,j]).filter(a=>a[0]&&String(a[0].text||'').trim()).map(a=>a[1]).pop();
+ if(!t){
+  if(i!=null){p.mnotes.splice(i,1);hist(p,'ลบบันทึกรายงาน/เปลี่ยนแปลง','');log('ลบบันทึกรายงาน/เปลี่ยนแปลง',p.code,'');}
+ }else{
+  const at=d?new Date(d+'T04:00:00').toISOString():new Date().toISOString();
+  if(i!=null){const o=p.mnotes[i];o.text=t;o.at=at;o.by=USER;hist(p,'แก้ไขบันทึกรายงาน/เปลี่ยนแปลง',t);}
+  else{
+   /* ถ้ากำลังฉายสไลด์อยู่ ให้ผูกกับรอบการนำเสนอเดียวกัน จะได้ไม่เกิดบันทึกซ้ำสองรายการในการประชุมครั้งเดียว */
+   p.mnotes.push({sid:(typeof SHOWSID!=='undefined'&&SHOWSID)?SHOWSID:('edit-'+Date.now()),at:at,by:USER,text:t});
+   hist(p,'บันทึกรายงาน/เปลี่ยนแปลง',t);}
+  log('บันทึกรายงาน/เปลี่ยนแปลง',p.code,t);
+ }
+ save();closeMD();paint();
+ if(typeof shnSync==='function'&&$('show')&&$('show').classList.contains('on'))shnSync();
+ toast(t?'✅ บันทึกแล้ว':'ลบบันทึกแล้ว');
+}
+function mnoteDel(id){
+ const p=gid(id);if(!p)return;
+ if(!confirm('ลบบันทึกรายงาน/เปลี่ยนแปลงของโครงการนี้?\n\n'+mnoteText(p)))return;
+ const i=p.mnotes.map((x,j)=>[x,j]).filter(a=>a[0]&&String(a[0].text||'').trim()).map(a=>a[1]).pop();
+ if(i!=null)p.mnotes.splice(i,1);
+ hist(p,'ลบบันทึกรายงาน/เปลี่ยนแปลง','');log('ลบบันทึกรายงาน/เปลี่ยนแปลง',p.code,'');
+ save();closeMD();paint();toast('ลบบันทึกแล้ว');
+}
 function mnoteMeetDate(ps){
  const a=(ps||[]).map(p=>{const x=mnoteLast(p);return x&&x.at?x.at:'';}).filter(Boolean).sort();
  return a.length?fd(tsDay(a[a.length-1])):'';
@@ -6118,7 +6243,7 @@ function shnSync(){
  const p=shnCur();
  const was=box.classList.contains('on');
  /* เฉพาะเลขานุการเท่านั้นที่พิมพ์ได้ และเฉพาะสไลด์ที่เป็นของโครงการ */
- if(ROLE!=='sec'||!p){box.classList.remove('on');SHNPID=null;if(was)fitSlides();return;}
+ if(!canMeetNote()||!p){box.classList.remove('on');SHNPID=null;if(was)fitSlides();return;}
  box.classList.add('on');SHNPID=p.id;
  if(!was)fitSlides();          /* แถบเพิ่งโผล่ — พื้นที่สไลด์เล็กลง ต้องย่อให้พอดีใหม่ */
  $('shnWho').textContent=p.code+' · '+p.name;
@@ -6219,8 +6344,8 @@ function seed(){
  DB.kpis={...KPIS};
  DB.roles={};
  DB.roles[STAFF[0]]='exec';
- DB.roles[STAFF[4]]='sec';
- DB.roles[STAFF[15]]='sec';
+ DB.roles[STAFF[4]]='admin';
+ DB.roles[STAFF[15]]='admin';
  DB.seq={};
  DB.intake={};
  DB.meetDates={};
