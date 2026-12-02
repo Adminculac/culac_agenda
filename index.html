@@ -295,7 +295,22 @@ tbody tr:last-child td{border-bottom:none}
 .sh-t .l{font-size:13px;color:var(--accent2);font-weight:700;letter-spacing:.2px}
 .sh-t .r{font-size:12.5px;color:var(--ink2)}
 .sheet h4{font-size:21px;color:var(--navy)}
-.sheet .mta{font-size:13.5px;color:var(--ink2);margin-top:3px}
+/* ในจอนำเสนอ ตัวอักษรต้องเข้มพอให้อ่านจากหลังห้องได้ — ทับค่าสีเทาอ่อนทั้งแผ่น */
+.sheet{--ink2:#262522;--ink3:#3a3833}
+.sheet .mta{font-size:14px;color:#201f1d;margin-top:3px}
+.sheet .mta b{color:var(--navy)}
+/* รายการผลการดำเนินงานรายครั้ง */
+.sheet .rl{margin-top:6px;flex:1;min-height:0;overflow:auto;padding-right:4px}
+.sheet .rr{border:1px solid var(--line2);border-left:4px solid var(--accent);border-radius:10px;
+ padding:9px 13px 10px;margin-bottom:8px;background:#fff}
+.sheet .rh{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sheet .rh .rn{background:var(--navy);color:#fff;border-radius:20px;padding:2px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.sheet .rh .rv{background:#eef1f7;border:1px solid var(--line2);border-radius:20px;padding:2px 11px;
+ font-size:12.5px;font-weight:700;color:var(--navy2);white-space:nowrap}
+.sheet .rt{font-size:15.5px;color:#15140f;line-height:1.6;margin-top:6px}
+.sheet .rq{font-size:14px;color:var(--bad);line-height:1.55;margin-top:5px;font-weight:600}
+.sheet .rcl{background:var(--ok-bg);border:1px solid var(--ok);border-radius:10px;padding:9px 14px;margin-top:10px}
+.sheet .rcl b{color:var(--ok)}
 .sh-b{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;margin-top:18px;flex:1;min-height:0;overflow:hidden}
 .sh-b h5{font-size:12.5px;color:var(--accent2);font-weight:700;margin-bottom:3px;text-transform:none}
 .sh-b p{font-size:14px}
@@ -473,6 +488,7 @@ tbody tr:last-child td{border-bottom:none}
 
 <section class="pg" id="pg-docs">
  <div class="hd"><div class="row"><div><h2>เอกสารนำเสนอ</h2><p>สร้างชุดสไลด์และรายงานตามวาระการประชุมแต่ละแบบ</p></div></div></div>
+ <div id="boardCal"></div>
  <div class="gr g3" id="docCards"></div>
 </section>
 
@@ -2994,7 +3010,7 @@ function queuePush(){SYNC.pending=true;renderSync();clearTimeout(_pushT);_pushT=
 
 /* ===== ซิงก์แบบ "ทีละรายการ" (per-record) — ส่ง/ดึงเฉพาะรายการที่เปลี่ยน =====
    SYNCED = สแนปช็อตของสิ่งที่ซิงก์ไปแล้ว (เก็บเป็นสตริง JSON ต่อรายการ ไว้เทียบ)  */
-const META_KEYS=['persons','roles','rolesV2','depts','emails','pw','kpis','seq','intake','meetDates','meetings','years','fy'];
+const META_KEYS=['persons','roles','rolesV2','depts','emails','pw','kpis','seq','intake','meetDates','boardDates','meetings','years','fy'];
 const HAD_LOCAL=!!localStorage.getItem(KEY);
 let SYNCED={projects:{},kv:{}};
 try{const _s=localStorage.getItem(LS_SYNCED);if(_s)SYNCED=JSON.parse(_s)}catch(e){}
@@ -3179,7 +3195,7 @@ function importBackup(input){
  rd.readAsText(f,'UTF-8');
 }
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
-const BUILD='2569-11-25-v';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
+const BUILD='2569-12-02-w';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
 const PFX='CULAC-PRJ-';
 const DRAFT_CODE=PFX+'(ร่าง)'; // ยังไม่ออกเลขที่จริงจนกว่าจะกด "ส่งเสนอโครงการ"
 function code(){DB.seq[FY]=(DB.seq[FY]||0)+1;return PFX+String(DB.seq[FY]).padStart(3,'0')}
@@ -4816,17 +4832,30 @@ function deputyQueue(){
 }
 function paintDeputy(){
  const box=$('deputyList');if(!box)return;
+ const hd=document.querySelector('#pg-deputy .hd h2'),hp=document.querySelector('#pg-deputy .hd p');
+ if(hd)hd.textContent=isAdm()?'เสนอรองผู้อำนวยการฝ่าย':'พิจารณาโครงการของฝ่าย';
+ if(hp)hp.textContent=isAdm()
+  ?'ติดตามโครงการที่รอรองผู้อำนวยการฝ่ายพิจารณาเห็นชอบ ก่อนบรรจุเข้าวาระคณะกรรมการบริหาร'
+  :'โครงการที่บุคลากรในฝ่ายเสนอเข้ามา เสนอรองผู้อำนวยการเพื่อพิจารณาเห็นชอบ ก่อนเลขานุการนำเข้าวาระคณะกรรมการบริหาร';
  const q=deputyQueue();
  const done=fy().filter(p=>p.deputyAt&&p.status!=='deputy'&&(isAdm()||deputyOfProject(p)===USER));
+ const adm=isAdm();
  box.innerHTML=`
-  <div class="card"><h3 style="margin:0">รอพิจารณาเห็นชอบ</h3>
-   <div class="sb">เห็นชอบแล้วระบบจะส่งต่อให้เลขานุการบรรจุเข้าวาระคณะกรรมการบริหาร · ถ้ายังไม่พร้อม ส่งกลับให้ผู้เสนอแก้ไขได้</div>
+  <div class="card"><h3 style="margin:0">${adm?'รอรองผู้อำนวยการฝ่ายพิจารณา':'รอพิจารณาเห็นชอบ'}</h3>
+   <div class="sb">${adm
+     ?'โครงการที่ระบบส่งให้รองผู้อำนวยการฝ่ายแล้ว · เมื่อท่านเห็นชอบ โครงการจะเข้าวาระคณะกรรมการบริหารโดยอัตโนมัติ'
+     :'เห็นชอบแล้วระบบจะส่งต่อให้เลขานุการบรรจุเข้าวาระคณะกรรมการบริหาร · ถ้ายังไม่พร้อม ส่งกลับให้ผู้เสนอแก้ไขได้'}</div>
    ${q.length?q.map(p=>`<div class="sub" style="padding:13px 16px;gap:10px;flex-wrap:wrap">
      <div class="nm" style="flex:1;min-width:220px"><b>${es(p.name)}</b>
-      <small><span class="cd">${p.code}</span> · ${es(p.owner)} · ${es(p.dept||deptOf(p.owner)||'ยังไม่ระบุฝ่าย')} · ขอ ${mn(p.budgetRequested)} บาท</small></div>
+      <small><span class="cd">${p.code}</span> · ${es(p.owner)} · ${es(p.dept||deptOf(p.owner)||'ยังไม่ระบุฝ่าย')} · ขอ ${mn(p.budgetRequested)} บาท</small>
+      ${adm?`<small style="color:var(--navy2)">รอ <b>${es(deputyOfProject(p)||p.deputy||'ยังไม่ระบุรองผู้อำนวยการ')}</b>${emailOf(deputyOfProject(p)||p.deputy||'')?' · '+es(emailOf(deputyOfProject(p)||p.deputy||'')):' · ยังไม่ได้ตั้งอีเมล'}${p.submittedAt?' · เสนอเมื่อ '+fd(tsDay(p.submittedAt)):''}</small>`:''}</div>
      <button class="btn s g" onclick="openP('${p.id}')">ดู</button>
-     <button class="btn s a" onclick="deputyOk('${p.id}')">เห็นชอบ → ส่งเข้าวาระ</button>
-     <button class="btn s g" onclick="deputyBack('${p.id}')">ส่งกลับแก้ไข</button></div>`).join('')
+     ${adm?`<button class="btn s g" onclick="notifyAgain('${p.id}','deputy',this)">📧 แจ้งอีกครั้ง</button>
+     <button class="btn s g" onclick="mailPreview('${p.id}','deputy',this)">👁 ดูตัวอย่างอีเมล</button>
+     <button class="btn s a" onclick="deputyOk('${p.id}')">บันทึกแทน — เห็นชอบ</button>
+     <button class="btn s g" onclick="deputyBack('${p.id}')">บันทึกแทน — ส่งกลับแก้ไข</button>`
+     :`<button class="btn s a" onclick="deputyOk('${p.id}')">เห็นชอบ → ส่งเข้าวาระ</button>
+     <button class="btn s g" onclick="deputyBack('${p.id}')">ส่งกลับแก้ไข</button>`}</div>`).join('')
     :'<div class="empty"><b>ไม่มีโครงการรอพิจารณา</b>เมื่อมีผู้เสนอโครงการเข้ามา จะปรากฏที่นี่และมีอีเมลแจ้ง</div>'}
   </div>
   <div class="card"><h3>ที่พิจารณาไปแล้ว</h3>
@@ -4873,7 +4902,77 @@ function paintMeet(){
   </div>`;
 }
 
+/* ---------- ปฏิทินประชุมคณะกรรมการบริหาร ----------
+   เลขานุการตั้งวันประชุมไว้ล่วงหน้า ระบบจะใช้วันนี้เป็นเกณฑ์
+   ว่าโครงการที่ปิดไปแล้วยังต้องขึ้นรายงานในที่ประชุมครั้งถัดไปหรือไม่ */
+const canBoard=()=>isAdm()||isSecPre();
+const boardDates=()=>((DB.boardDates||[]).filter(Boolean).slice().sort());
+const today10=()=>tsDay(new Date().toISOString());
+/* วันประชุมครั้งก่อน — ครั้งล่าสุดที่ผ่านมาแล้ว */
+function boardPrev(ref){
+ const r=ref||today10(),ds=boardDates().filter(d=>d<r);
+ return ds.length?ds[ds.length-1]:'';
+}
+/* วันประชุมครั้งถัดไป */
+function boardNext(ref){
+ const r=ref||today10(),ds=boardDates().filter(d=>d>=r);
+ return ds.length?ds[0]:'';
+}
+/* วันที่ปิดโครงการ — โครงการที่ปิดก่อนมีการเก็บค่านี้ ให้ย้อนหาจากประวัติ */
+function closedDay(p){
+ if(!p)return '';
+ if(p.closedAt)return tsDay(p.closedAt);
+ const h=(p.history||[]).filter(x=>x&&/ปิดโครงการ/.test(String(x.h||'')));
+ if(h.length)return tsDay(h[0].ts);
+ return '';
+}
+/* เกณฑ์ว่าโครงการที่ปิดแล้วยังต้องนำเสนอในที่ประชุมครั้งถัดไปอยู่
+   คือปิดหลังการประชุมครั้งก่อน และก่อนการประชุมครั้งถัดไป
+   ถ้ายังไม่ได้ตั้งปฏิทินประชุม ใช้ย้อนหลัง 70 วัน (รอบประชุมทุก 2 เดือน) */
+function closedInCycle(p){
+ const d=closedDay(p);if(!d)return false;
+ const pv=boardPrev();
+ if(pv)return d>pv;
+ const back=new Date();back.setDate(back.getDate()-70);
+ return d>=tsDay(back.toISOString());
+}
+function addBoardDate(){
+ const el=$('nbd');if(!el||!el.value)return toast('เลือกวันที่ประชุมก่อน');
+ DB.boardDates=boardDates();
+ if(DB.boardDates.indexOf(el.value)>=0)return toast('มีวันที่นี้อยู่แล้ว');
+ DB.boardDates.push(el.value);DB.boardDates.sort();
+ save();log('ตั้งวันประชุมคณะกรรมการบริหาร',el.value,'');el.value='';paintDocs();toast('บันทึกวันประชุมแล้ว');
+}
+function delBoardDate(d){
+ if(!confirm('ลบวันประชุม '+fd(d)+' ออกจากปฏิทิน'))return;
+ DB.boardDates=boardDates().filter(x=>x!==d);
+ save();log('ลบวันประชุมคณะกรรมการบริหาร',d,'');paintDocs();toast('ลบแล้ว');
+}
+function boardCalHtml(){
+ if(!canBoard())return '';
+ const ds=boardDates(),nx=boardNext(),pv=boardPrev();
+ return `<div class="card" style="margin:0 0 16px;max-width:760px">
+  <h3>ปฏิทินประชุมคณะกรรมการบริหาร</h3>
+  <div class="sb" style="margin-bottom:12px">ตั้งวันประชุมไว้ล่วงหน้า ระบบจะใช้แจ้งผู้เสนอโครงการ
+   และใช้เป็นเกณฑ์ว่าโครงการที่ปิดไปแล้วยังต้องขึ้นรายงานในที่ประชุมครั้งถัดไปหรือไม่</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+   <div style="background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:9px;padding:9px 15px">
+    <div style="font-size:12.5px;color:var(--navy2);font-weight:600">ประชุมครั้งถัดไป</div>
+    <div style="font-size:17px;font-weight:800;color:var(--accent2)">${nx?fd(nx):'ยังไม่ได้ตั้ง'}</div></div>
+   <div style="background:#f3f5f9;border:1px solid var(--line2);border-radius:9px;padding:9px 15px">
+    <div style="font-size:12.5px;color:var(--navy2);font-weight:600">ประชุมครั้งก่อน</div>
+    <div style="font-size:17px;font-weight:800;color:var(--navy)">${pv?fd(pv):'—'}</div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+   <input type="date" id="nbd" style="border:1px solid var(--line2);border-radius:9px;padding:9px 12px">
+   <button class="btn a" onclick="addBoardDate()">เพิ่มวันประชุม</button>
+  </div>
+  ${ds.length?ds.map(d=>`<div class="sub"><div class="nm" style="flex:1"><b>${fd(d)}</b>${d===nx?'<small>ครั้งถัดไป</small>':(d<today10()?'<small>ผ่านมาแล้ว</small>':'')}</div>
+    <button class="btn s g" onclick="delBoardDate('${d}')">ลบ</button></div>`).join(''):'<div class="empty">ยังไม่ได้ตั้งวันประชุม</div>'}
+ </div>`;
+}
 function paintDocs(){
+ const bc=$('boardCal');if(bc)bc.innerHTML=boardCalHtml();
  $('docCards').innerHTML=`<div class="card" style="margin:0;display:flex;flex-direction:column;max-width:520px">
    <h3>รายงานความคืบหน้าโครงการ</h3>
    <div class="sb" style="flex:1">ชุดสไลด์นำเสนอความคืบหน้าโครงการสำหรับการประชุมศูนย์ฯ (รายโครงการ พร้อมตัวชี้วัด (SDA) · % ที่ระบบคำนวณ · รายการการจัดและงบที่ใช้แต่ละครั้ง)${canMeetNote()?'<div style="margin-top:6px;color:var(--navy)"><b>ระหว่างฉายสไลด์:</b> เลขานุการพิมพ์เรื่องที่นำเสนอ/การเปลี่ยนแปลงของแต่ละโครงการได้ที่แถบด้านล่างจอ ระบบบันทึกอัตโนมัติ และนำไปขึ้นคอลัมน์ <b>รายงาน/เปลี่ยนแปลง</b> ในทะเบียนโครงการให้เอง</div>':''}</div>
@@ -5668,7 +5767,7 @@ function normalizeDB(){
  DB.seq=DB.seq||{};DB.intake=DB.intake||{};DB.roles=DB.roles||{};
  /* ย้ายสิทธิ์เดิมครั้งเดียว — "เลขานุการ" รุ่นก่อนทำได้ทุกอย่าง จึงต้องกลายเป็นผู้ดูแลระบบ
     ไม่อย่างนั้นผู้ใช้เดิมจะเข้าเมนูหลังบ้านไม่ได้ทันทีที่เปลี่ยนไฟล์ */
- if(!DB.rolesV2){Object.keys(DB.roles).forEach(n=>{if(DB.roles[n]==='sec')DB.roles[n]='admin';});DB.rolesV2=1;}DB.meetDates=DB.meetDates||{};DB.emails=DB.emails||{...EMAILS};DB.pw=DB.pw||{};DB.depts=DB.depts||{};
+ if(!DB.rolesV2){Object.keys(DB.roles).forEach(n=>{if(DB.roles[n]==='sec')DB.roles[n]='admin';});DB.rolesV2=1;}DB.meetDates=DB.meetDates||{};DB.boardDates=DB.boardDates||[];DB.emails=DB.emails||{...EMAILS};DB.pw=DB.pw||{};DB.depts=DB.depts||{};
  DB.years=(DB.years&&DB.years.length)?DB.years:[2569,2570,2571];
  if(DB.fy)FY=+DB.fy; else DB.fy=FY;
  if(!DB.persons||!DB.persons.length)DB.persons=STAFF.slice();
@@ -5982,6 +6081,7 @@ function closeP(id){
   hist(p,'แก้ไขผลสัมฤทธิ์',r);log('แก้ไขผลสัมฤทธิ์',p.code,'');save();closeDW();paint();toast('บันทึกการแก้ไขแล้ว');
  }else{
   p.status='closed';
+  p.closedAt=new Date().toISOString();   /* ใช้เป็นเกณฑ์ว่าต้องขึ้นสไลด์ในที่ประชุมครั้งถัดไปหรือไม่ */
   hist(p,'ปิดโครงการ',`${r}\nงบคงเหลือ ${mn((p.budgetApproved||0)-spent(p))} บาท`);
   log('ปิดโครงการ',p.code,'');save();closeDW();paint();toast('ปิดโครงการเรียบร้อย');
  }
@@ -6019,14 +6119,17 @@ function openShow(kind){
  }
 
  if(kind==='progress'){
-  const list=ps.filter(p=>p.status==='running');
+  /* โครงการที่ปิดหลังการประชุมครั้งก่อน ยังต้องนำเสนอในที่ประชุมครั้งถัดไป */
+  const list=ps.filter(p=>p.status==='running'||(p.status==='closed'&&closedInCycle(p)));
+  const nClosed=list.filter(p=>p.status==='closed').length;
   title='รายงานความคืบหน้าโครงการ ประจำปีงบประมาณ '+FY;
   const bA=list.reduce((a,p)=>a+(p.budgetApproved||0),0),bS=list.reduce((a,p)=>a+spent(p),0);
   sheets.push(`<div class="sheet cover">${head('ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย','')}
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
     <h4 style="font-size:50px;line-height:1.3;max-width:1000px">รายงานความคืบหน้าโครงการ<br>ประจำปีงบประมาณ ${FY}</h4>
+    ${boardNext()?`<div style="font-size:22px;margin-top:14px;color:#ffd47e;font-weight:600">การประชุมคณะกรรมการบริหาร วันที่ ${fd(boardNext())}</div>`:''}
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px;max-width:1000px">
-     ${[['โครงการที่ติดตาม',list.length,''],['ความก้าวหน้าเฉลี่ย',(list.length?Math.round(list.reduce((a,p)=>a+progress(p),0)/list.length):0),'%']]
+     ${[['โครงการที่นำเสนอ',list.length,''],['ความก้าวหน้าเฉลี่ย',(list.length?Math.round(list.reduce((a,p)=>a+progress(p),0)/list.length):0),'%'],['ปิดโครงการในรอบนี้',nClosed,'']]
      .map(([k,v,u])=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:16px 18px"><div style="font-size:14px;color:#c3d0e6">${k}</div><div style="font-size:32px;font-weight:800;color:#ffd47e;line-height:1.25;font-variant-numeric:tabular-nums">${v}<span style="font-size:15px;font-weight:400;color:#c3d0e6">${u}</span></div></div>`).join('')}
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;max-width:1000px">
@@ -6041,7 +6144,9 @@ function openShow(kind){
    sheets.push(`<div class="sheet" data-pid="${p.id}">${head(p.code,'')}
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
      <h4 style="font-size:34px">${es(p.name)}</h4>
-     <span style="background:${lbg};color:${lfg};font-size:16px;font-weight:800;padding:6px 18px;border-radius:20px;white-space:nowrap">${l.t}</span>
+     ${p.status==='closed'
+      ?`<span style="background:var(--ok-bg);color:var(--ok);font-size:16px;font-weight:800;padding:6px 18px;border-radius:20px;white-space:nowrap">ปิดโครงการแล้ว${closedDay(p)?' · '+fd(closedDay(p)):''}</span>`
+      :`<span style="background:${lbg};color:${lfg};font-size:16px;font-weight:800;padding:6px 18px;border-radius:20px;white-space:nowrap">${l.t}</span>`}
     </div>
     <div class="mta"><b>SDA:</b> ${p.kpi==='NA'?'-':`<span class="kpi">${es(p.kpi)}</span> ${es(KPIS[p.kpi]||'')}`}</div>
     <div class="mta"><b>ผู้รับผิดชอบโครงการ (ประธาน):</b> ${es(p.owner)}</div>
@@ -6049,11 +6154,19 @@ function openShow(kind){
     <div class="mta"><b>วันที่จัด (ตามที่ระบุในโครงการ):</b> ${planDate(p)?es(planDate(p)):'-'}${p.times?` · กำหนดจัด <b>${p.times}</b> ครั้ง`:''}</div>
     ${last&&last.issue?`<div style="background:var(--bad-bg);border:1px solid var(--bad);border-radius:9px;padding:10px 16px;margin-top:10px;display:flex;gap:10px;align-items:flex-start"><span style="font-size:19px;line-height:1.3">⚠️</span><div><div style="font-size:13px;font-weight:800;color:var(--bad)">ปัญหาอุปสรรค — ต้องการการพิจารณา</div><div style="font-size:14.5px;color:var(--bad);margin-top:2px">${nl(last.issue)}</div></div></div>`:''}
     <div class="sh-b" style="margin-top:${last&&last.issue?'12px':'18px'}">
-     <div style="overflow:hidden">
-      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:15px;color:var(--ink2)">ความคืบหน้า <b style="font-size:17px;color:var(--navy)">${pc}%</b> · จัดแล้ว <b>${timesDone(p)}${p.times?' / '+p.times:''}</b> ครั้ง</span></div>
+     <div style="overflow:hidden;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:15.5px;color:#201f1d">ความคืบหน้า <b style="font-size:18px;color:var(--navy)">${pc}%</b> · จัดแล้ว <b style="color:var(--navy)">${timesDone(p)}${p.times?' / '+p.times:''}</b> ครั้ง</span></div>
       <div class="bar" style="height:14px"><i style="width:${pc}%"></i></div>
-      <h5 style="margin-top:20px">ผลการดำเนินงานล่าสุด <span style="font-weight:400;color:var(--ink3)">(ผู้ร่วม · วันที่ · งบที่ใช้)</span></h5>
-      <div style="margin-top:4px">${rs.length?rs.map((x,j)=>`<div style="display:flex;gap:9px;font-size:14px;padding:5px 0;align-items:baseline;border-bottom:1px solid var(--line)"><span style="color:var(--ink3);min-width:18px">${j+1}.</span><span style="flex:1">${es(repLabel(x))}</span><span style="color:var(--ink2);white-space:nowrap;min-width:60px;text-align:right">${x.participants!==''&&x.participants!=null?x.participants+' คน':'-'}</span><span style="color:var(--ink2);white-space:nowrap">${x.date?fd(x.date):''}</span><span style="color:var(--ink2);min-width:92px;text-align:right;white-space:nowrap">${mn(x.spent)} ฿</span></div>`).join(''):'<span style="color:var(--ink3);font-size:14px">— ยังไม่มีการจัด —</span>'}</div>
+      <h5 style="margin-top:18px;font-size:13.5px">ผลการดำเนินงานรายครั้ง${rs.length?' · '+rs.length+' ครั้ง':''}</h5>
+      <div class="rl">${rs.length?rs.map((x,j)=>`<div class="rr">
+       <div class="rh"><span class="rn">ครั้งที่ ${j+1}</span>
+        <span class="rv">${x.date?fd(x.date):'ไม่ระบุวันที่'}</span>
+        <span class="rv">ผู้เข้าร่วม ${x.participants!==''&&x.participants!=null?x.participants+' คน':'ไม่ระบุ'}</span>
+        <span class="rv">ใช้งบ ${mn(x.spent)} บาท</span></div>
+       <div class="rt">${nl(x.result||'—')}</div>
+       ${x.issue?`<div class="rq">⚠️ ${nl(x.issue)}</div>`:''}
+      </div>`).join(''):'<div style="font-size:15px;color:#201f1d;padding:6px 0">— ยังไม่มีการจัดกิจกรรม —</div>'}
+      ${p.status==='closed'&&p.outcome?`<div class="rcl"><b>สรุปผลสัมฤทธิ์เมื่อปิดโครงการ</b><div class="rt" style="margin-top:3px">${nl(p.outcome)}</div></div>`:''}</div>
      </div>
      <div>
       <div class="sh-x"><div style="font-size:12.5px;color:var(--ink2);margin-bottom:8px">งบประมาณโครงการ</div>
@@ -6063,9 +6176,13 @@ function openShow(kind){
         <div style="background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 3px"><div style="font-size:11.5px;color:var(--ink2)">คงเหลือ</div><div style="font-size:22px;font-weight:800;color:${(b-s)>=0?'var(--ok)':'var(--bad)'};line-height:1.15;font-variant-numeric:tabular-nums">${mn(b-s)}</div><div style="font-size:10.5px;color:var(--ink3)">บาท</div></div>
        </div>
        <div class="bar nv" style="margin-top:10px"><i style="width:${b?Math.min(100,s/b*100):0}%"></i></div></div>
+      ${p.status==='running'&&p.times?`<div class="sh-x" style="margin-top:10px"><div style="font-size:12.5px;color:var(--navy2);font-weight:600">แผนที่เหลือในปีงบประมาณนี้</div>
+       <div style="font-size:16px;color:#15140f;margin-top:3px">ยังต้องจัดอีก <b style="color:var(--accent2);font-size:20px">${Math.max(0,(p.times||0)-timesDone(p))}</b> ครั้ง จากที่กำหนดไว้ ${p.times} ครั้ง</div></div>`:''}
+      ${mnoteText(p)?`<div class="sh-x" style="margin-top:10px"><div style="font-size:12.5px;color:var(--navy2);font-weight:600">บันทึกการประชุมครั้งก่อน${mnoteDate(p)?' · '+mnoteDate(p):''}</div>
+       <div style="font-size:14.5px;color:#15140f;line-height:1.55;margin-top:3px">${nl(mnoteText(p))}</div></div>`:''}
      </div></div></div>`)});
   sheets.push(`<div class="sheet cover" style="align-items:center;justify-content:center;text-align:center">
-   <h4 style="font-size:44px">นัดประชุมทุก 2 เดือน</h4>
+   <h4 style="font-size:44px">${boardNext()?'ประชุมครั้งถัดไป '+fd(boardNext()):'นัดประชุมทุก 2 เดือน'}</h4>
    <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center">
     ${['ต.ค.','ธ.ค.','ก.พ.','เม.ย.','มิ.ย.','ส.ค.'].map(m=>`<span style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:10px 24px;color:#ffd47e;font-weight:700;font-size:22px">${m}</span>`).join('')}
    </div>
@@ -6349,6 +6466,7 @@ function seed(){
  DB.seq={};
  DB.intake={};
  DB.meetDates={};
+ DB.boardDates=[];
  DB.projects=[];
  DB.meetings=[];
  DB.audit=[];
