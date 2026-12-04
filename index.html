@@ -3200,7 +3200,7 @@ function importBackup(input){
  rd.readAsText(f,'UTF-8');
 }
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500)}
-const BUILD='2569-12-02-x';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
+const BUILD='2569-12-02-y';  /* รุ่นของไฟล์ — แสดงในแถบซ้ายและท้ายรายงานทุกฉบับ */
 const PFX='CULAC-PRJ-';
 const DRAFT_CODE=PFX+'(ร่าง)'; // ยังไม่ออกเลขที่จริงจนกว่าจะกด "ส่งเสนอโครงการ"
 function code(){DB.seq[FY]=(DB.seq[FY]||0)+1;return PFX+String(DB.seq[FY]).padStart(3,'0')}
@@ -6157,8 +6157,7 @@ function openShow(kind){
     <div class="mta"><b>ผู้รับผิดชอบโครงการ (ประธาน):</b> ${es(p.owner)}</div>
     <div class="mta"><b>ผู้ร่วมโครงการ:</b> ${(p.team&&[].concat(p.team).filter(Boolean).length)?es([].concat(p.team).filter(Boolean).join(', ')):'-'}</div>
     <div class="mta"><b>วันที่จัด (ตามที่ระบุในโครงการ):</b> ${planDate(p)?es(planDate(p)):'-'}${p.times?` · กำหนดจัด <b>${p.times}</b> ครั้ง`:''}</div>
-    ${last&&last.issue?`<div style="background:var(--bad-bg);border:1px solid var(--bad);border-radius:9px;padding:10px 16px;margin-top:10px;display:flex;gap:10px;align-items:flex-start"><span style="font-size:19px;line-height:1.3">⚠️</span><div><div style="font-size:13px;font-weight:800;color:var(--bad)">ปัญหาอุปสรรค — ต้องการการพิจารณา</div><div style="font-size:14.5px;color:var(--bad);margin-top:2px">${nl(last.issue)}</div></div></div>`:''}
-    <div class="sh-b" style="margin-top:${last&&last.issue?'12px':'18px'}">
+    <div class="sh-b" style="margin-top:18px">
      <div style="overflow:hidden;display:flex;flex-direction:column;min-height:0">
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="font-size:15.5px;color:#201f1d">ความคืบหน้า <b style="font-size:18px;color:var(--navy)">${pc}%</b> · จัดแล้ว <b style="color:var(--navy)">${timesDone(p)}${p.times?' / '+p.times:''}</b> ครั้ง</span></div>
       <div class="bar" style="height:14px"><i style="width:${pc}%"></i></div>
@@ -6174,6 +6173,9 @@ function openShow(kind){
       ${p.status==='closed'&&p.outcome?`<div class="rcl"><b>สรุปผลสัมฤทธิ์เมื่อปิดโครงการ</b><div class="rt" style="margin-top:3px">${nl(p.outcome)}</div></div>`:''}</div>
      </div>
      <div>
+      ${last&&last.issue?`<div class="sh-x" style="background:var(--bad-bg);border-color:var(--bad);margin-bottom:10px">
+       <div style="font-size:12.5px;font-weight:800;color:var(--bad);display:flex;gap:7px;align-items:center"><span style="font-size:16px">⚠️</span>ปัญหาอุปสรรค — ต้องการการพิจารณา</div>
+       <div style="font-size:14.5px;color:var(--bad);line-height:1.55;margin-top:4px">${nl(last.issue)}</div></div>`:''}
       <div class="sh-x"><div style="font-size:12.5px;color:var(--ink2);margin-bottom:8px">งบประมาณโครงการ</div>
        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
         <div style="background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 3px"><div style="font-size:11.5px;color:var(--ink2)">งบประมาณ</div><div style="font-size:22px;font-weight:800;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums">${mn(b)}</div><div style="font-size:10.5px;color:var(--ink3)">บาท</div></div>
